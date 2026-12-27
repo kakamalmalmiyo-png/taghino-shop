@@ -514,6 +514,194 @@ body {
   border-radius: 13px;
 }
 
+/* ---------------- تب‌ها ---------------- */
+
+.pf-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.pf-tab {
+  flex: 1;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.pf-tab.is-active {
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.pf-panel {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-panel.is-active {
+  display: flex;
+}
+
+/* ---------------- ردیف‌های اطلاعات ---------------- */
+
+.pf-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pf-row-item:last-child {
+  border-bottom: 0;
+}
+
+.pf-row-item span:first-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pf-row-item b {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.pf-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pf-badge.is-ok {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.pf-badge.is-warn {
+  background: rgba(245, 196, 81, 0.18);
+  color: #f5c451;
+}
+
+.pf-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-edit {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pf-edit:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pf-form[hidden] {
+  display: none !important;
+}
+
+/* ---------------- ردیف‌های امنیت ---------------- */
+
+.pf-section-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pf-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.pf-action:last-child {
+  border-bottom: 0;
+}
+
+.pf-action:hover:not(.is-static) {
+  background: var(--surface);
+}
+
+.pf-action.is-static {
+  cursor: default;
+}
+
+.pf-action.is-danger b {
+  color: var(--danger);
+}
+
+.pf-action-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pf-action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.pf-action-text b {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.pf-action-text small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.pf-action-arrow {
+  color: var(--muted);
+  font-size: 18px;
+}
+
 /* ---------------- توست ---------------- */
 
 .pf-toast {

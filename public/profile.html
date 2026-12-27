@@ -22,33 +22,27 @@
       <section class="pf-hero">
         <div class="avatar-wrap">
           <div class="bubble" id="bubble" hidden>پروفایلت رو تکمیل کن</div>
-
           <svg class="avatar" id="avatar" viewBox="0 0 200 200" aria-hidden="true">
             <rect x="10" y="10" width="180" height="180" rx="34" fill="#4aa3e8" />
             <path d="M34 54V40a6 6 0 0 1 6-6h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
             <path d="M166 54V40a6 6 0 0 0-6-6h-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
             <path d="M34 146v14a6 6 0 0 0 6 6h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
-
             <path d="M100 98c-26 0-46 16-46 40v18h92v-18c0-24-20-40-46-40z" fill="#f2c94c" />
             <path d="M88 98l12 12 12-12" fill="#fff" />
             <circle cx="100" cy="128" r="3" fill="#fff" />
             <circle cx="100" cy="142" r="3" fill="#fff" />
-
             <circle cx="100" cy="70" r="26" fill="#f0c9a8" />
             <path d="M74 68c0-16 12-26 26-26s26 10 26 26c0 4-2 6-4 4-4-6-12-9-22-9s-18 3-22 9c-2 2-4 0-4-4z" fill="#3f3f46" />
-
             <g class="arm">
               <path d="M136 118c12 3 20 12 22 22" fill="none" stroke="#f2c94c" stroke-width="15" stroke-linecap="round" />
               <circle cx="160" cy="142" r="9" fill="#f0c9a8" />
             </g>
-
             <g transform="rotate(-16 150 162)">
               <rect x="116" y="146" width="66" height="40" rx="9" fill="#7ed957" />
               <circle cx="170" cy="156" r="5" fill="#fff" />
             </g>
           </svg>
         </div>
-
         <div class="pf-hero-text">
           <h1 id="heroTitle">حساب کاربری</h1>
           <p id="heroSub">برای تکمیل خرید، پروفایلت را کامل کن.</p>
@@ -56,104 +50,230 @@
         </div>
       </section>
 
-      <section class="pf-card">
-        <h2>اطلاعات شخصی</h2>
+      <nav class="pf-tabs" id="tabs">
+        <button class="pf-tab is-active" data-tab="info" type="button">اطلاعات فردی</button>
+        <button class="pf-tab" data-tab="addresses" type="button">آدرس‌ها</button>
+        <button class="pf-tab" data-tab="finance" type="button">مالی</button>
+        <button class="pf-tab" data-tab="security" type="button">امنیت حساب</button>
+      </nav>
 
-        <label class="pf-field">
-          <span>نام نمایشی</span>
-          <input id="fullName" type="text" placeholder="مثلاً محسن رضوی" />
-        </label>
-
-        <label class="pf-field">
-          <span>نام کاربری (انگلیسی)</span>
-          <div class="pf-username">
-            <input id="username" type="text" dir="ltr" placeholder="mohsen_rz" autocomplete="off" />
-            <span class="pf-mark" id="usernameMark"></span>
+      <!-- اطلاعات فردی -->
+      <section class="pf-panel is-active" data-panel="info">
+        <div class="pf-card">
+          <div class="pf-card-head">
+            <h2>اطلاعات شناسایی</h2>
+            <div class="pf-head-actions">
+              <span class="pf-badge is-ok" id="identityBadge">تایید شده</span>
+              <button class="pf-edit" id="editInfoBtn" type="button">ویرایش</button>
+            </div>
           </div>
-          <small class="pf-hint" id="usernameHint">۴ تا ۲۴ نویسهٔ انگلیسی، عدد یا زیرخط</small>
-        </label>
 
-        <label class="pf-field">
-          <span>شماره تماس (موبایل یا ثابت)</span>
-          <input id="phone" type="tel" dir="ltr" placeholder="09123456789" />
-        </label>
+          <div id="infoDisplay" class="pf-rows">
+            <div class="pf-row-item"><span>نام نمایشی</span><b id="rowFullName">—</b></div>
+            <div class="pf-row-item"><span>نام کاربری</span><b id="rowUsername" dir="ltr">—</b></div>
+            <div class="pf-row-item"><span>کد ملی</span><b id="rowNationalId" dir="ltr">—</b></div>
+            <div class="pf-row-item"><span>تاریخ تولد</span><b id="rowBirthDate">—</b></div>
+          </div>
 
-        <button class="pf-save" id="saveProfile" type="button">ذخیرهٔ اطلاعات</button>
-      </section>
+          <form id="infoForm" class="pf-form" hidden>
+            <label class="pf-field">
+              <span>نام نمایشی</span>
+              <input id="fullName" type="text" placeholder="مثلاً محسن رضوی" />
+            </label>
 
-      <section class="pf-card">
-        <div class="pf-card-head">
-          <h2>آدرس‌ها</h2>
-          <button class="pf-add" id="addAddressBtn" type="button">+ آدرس جدید</button>
+            <label class="pf-field">
+              <span>نام کاربری (انگلیسی)</span>
+              <div class="pf-username">
+                <input id="username" type="text" dir="ltr" placeholder="mohsen_rz" autocomplete="off" />
+                <span class="pf-mark" id="usernameMark"></span>
+              </div>
+              <small class="pf-hint" id="usernameHint">۴ تا ۲۴ نویسهٔ انگلیسی، عدد یا زیرخط</small>
+            </label>
+
+            <label class="pf-field">
+              <span>کد ملی</span>
+              <input id="nationalId" type="text" dir="ltr" inputmode="numeric" maxlength="10" />
+            </label>
+
+            <label class="pf-field">
+              <span>تاریخ تولد (میلادی)</span>
+              <input id="birthDate" type="date" />
+            </label>
+
+            <div class="pf-row">
+              <button class="pf-save" id="saveInfo" type="button">ذخیره</button>
+              <button class="pf-cancel" id="cancelInfo" type="button">انصراف</button>
+            </div>
+          </form>
         </div>
 
-        <div id="addressList" class="pf-addresses"></div>
+        <div class="pf-card">
+          <div class="pf-card-head"><h2>اطلاعات تماس</h2></div>
 
-        <form class="pf-address-form" id="addressForm" hidden>
-          <label class="pf-field">
-            <span>استان</span>
-            <input id="province" list="provinceList" placeholder="جستجو کنید…" autocomplete="off" />
-            <datalist id="provinceList"></datalist>
-          </label>
-
-          <label class="pf-field">
-            <span>شهر</span>
-            <input id="city" list="cityList" placeholder="جستجو کنید…" autocomplete="off" />
-            <datalist id="cityList"></datalist>
-          </label>
-
-          <label class="pf-field">
-            <span>خیابان</span>
-            <input id="street" placeholder="نام خیابان" />
-          </label>
-
-          <div class="pf-row">
-            <label class="pf-field">
-              <span>پلاک</span>
-              <input id="plaque" inputmode="numeric" />
-            </label>
-            <label class="pf-field">
-              <span>طبقه / واحد</span>
-              <input id="floor" />
-            </label>
+          <div class="pf-rows">
+            <div class="pf-row-item">
+              <span>شماره موبایل</span>
+              <b id="rowPhone" dir="ltr">—</b>
+              <span class="pf-badge is-ok" id="phoneBadge">تایید شده</span>
+            </div>
+            <div class="pf-row-item">
+              <span>ایمیل</span>
+              <b id="rowEmail" dir="ltr">—</b>
+              <span class="pf-badge is-warn" id="emailBadge">نیاز به تایید</span>
+            </div>
           </div>
 
-          <label class="pf-field">
-            <span>کد پستی</span>
-            <input id="postalCode" inputmode="numeric" maxlength="10" dir="ltr" />
-          </label>
+          <form id="contactForm" class="pf-form">
+            <label class="pf-field">
+              <span>شماره تماس</span>
+              <input id="phone" type="tel" dir="ltr" placeholder="09123456789" />
+            </label>
+            <label class="pf-field">
+              <span>ایمیل (اختیاری)</span>
+              <input id="email" type="email" dir="ltr" placeholder="you@gmail.com" />
+            </label>
+            <button class="pf-save" id="saveContact" type="button">ذخیره</button>
+          </form>
+        </div>
+      </section>
 
-          <p class="pf-error" id="addressError" hidden></p>
-
-          <div class="pf-row">
-            <button class="pf-save" type="submit">ثبت آدرس</button>
-            <button class="pf-cancel" id="cancelAddress" type="button">انصراف</button>
+      <!-- آدرس‌ها -->
+      <section class="pf-panel" data-panel="addresses" hidden>
+        <div class="pf-card">
+          <div class="pf-card-head">
+            <h2>آدرس‌ها</h2>
+            <button class="pf-add" id="addAddressBtn" type="button">+ آدرس جدید</button>
           </div>
-        </form>
+
+          <div id="addressList" class="pf-addresses"></div>
+
+          <form class="pf-form" id="addressForm" hidden>
+            <label class="pf-field">
+              <span>استان</span>
+              <input id="province" list="provinceList" placeholder="جستجو کنید…" autocomplete="off" />
+              <datalist id="provinceList"></datalist>
+            </label>
+
+            <label class="pf-field">
+              <span>شهر</span>
+              <input id="city" list="cityList" placeholder="جستجو کنید…" autocomplete="off" />
+              <datalist id="cityList"></datalist>
+            </label>
+
+            <label class="pf-field">
+              <span>خیابان</span>
+              <input id="street" placeholder="نام خیابان" />
+            </label>
+
+            <div class="pf-row">
+              <label class="pf-field"><span>پلاک</span><input id="plaque" inputmode="numeric" /></label>
+              <label class="pf-field"><span>طبقه / واحد</span><input id="floor" /></label>
+            </div>
+
+            <label class="pf-field">
+              <span>کد پستی</span>
+              <input id="postalCode" inputmode="numeric" maxlength="10" dir="ltr" />
+            </label>
+
+            <p class="pf-error" id="addressError" hidden></p>
+
+            <div class="pf-row">
+              <button class="pf-save" type="submit">ثبت آدرس</button>
+              <button class="pf-cancel" id="cancelAddress" type="button">انصراف</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- مالی -->
+      <section class="pf-panel" data-panel="finance" hidden>
+        <div class="pf-card">
+          <h2>مالی</h2>
+          <div class="pf-empty">هنوز سفارشی ثبت نکرده‌اید. پس از اولین خرید، سفارش‌ها و پرداخت‌ها اینجا نمایش داده می‌شوند.</div>
+        </div>
+      </section>
+
+      <!-- امنیت حساب -->
+      <section class="pf-panel" data-panel="security" hidden>
+        <div class="pf-card">
+          <h2 class="pf-section-title">مدیریت رمز عبور</h2>
+
+          <button class="pf-action" id="changePasswordBtn" type="button">
+            <span class="pf-action-icon">🔑</span>
+            <span class="pf-action-text">
+              <b id="passwordTitle">تغییر رمز عبور</b>
+              <small id="passwordSub">********</small>
+            </span>
+            <span class="pf-action-arrow">‹</span>
+          </button>
+        </div>
+
+        <div class="pf-card">
+          <h2 class="pf-section-title">مدیریت حساب</h2>
+
+          <div class="pf-action is-static">
+            <span class="pf-action-icon">🔗</span>
+            <span class="pf-action-text">
+              <b>سرویس‌های متصل</b>
+              <small id="servicesSub">—</small>
+            </span>
+          </div>
+
+          <button class="pf-action" id="logoutRow" type="button">
+            <span class="pf-action-icon">🚪</span>
+            <span class="pf-action-text"><b>خروج از حساب کاربری</b></span>
+            <span class="pf-action-arrow">‹</span>
+          </button>
+
+          <button class="pf-action is-danger" id="deleteAccountBtn" type="button">
+            <span class="pf-action-icon">💔</span>
+            <span class="pf-action-text"><b>حذف حساب کاربری</b></span>
+            <span class="pf-action-arrow">‹</span>
+          </button>
+        </div>
       </section>
     </main>
 
+    <!-- شیت تغییر رمز -->
+    <div class="pf-sheet" id="passwordSheet" hidden>
+      <form class="pf-sheet-card" id="passwordForm">
+        <div class="pf-sheet-head">
+          <h2>تغییر رمز عبور</h2>
+          <button class="pf-sheet-close" id="passwordClose" type="button">×</button>
+        </div>
+
+        <label class="pf-field" id="currentPasswordField">
+          <span>رمز فعلی</span>
+          <input id="currentPassword" type="password" autocomplete="current-password" />
+        </label>
+
+        <label class="pf-field">
+          <span>رمز جدید</span>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="6" />
+        </label>
+
+        <label class="pf-field">
+          <span>تکرار رمز جدید</span>
+          <input id="repeatPassword" type="password" autocomplete="new-password" minlength="6" />
+        </label>
+
+        <p class="pf-error" id="passwordError" hidden></p>
+
+        <button class="pf-save" type="submit">ذخیرهٔ رمز</button>
+      </form>
+    </div>
+
+    <!-- شیت تنظیمات -->
     <div class="pf-sheet" id="settingsSheet" hidden>
       <div class="pf-sheet-card">
         <div class="pf-sheet-head">
           <h2>تنظیمات</h2>
-          <button class="pf-sheet-close" id="settingsClose" type="button" aria-label="بستن">×</button>
+          <button class="pf-sheet-close" id="settingsClose" type="button">×</button>
         </div>
 
-        <label class="pf-field">
-          <span>عنوان جشنواره</span>
-          <input id="festTitle" placeholder="جشنواره شب یلدا" />
-        </label>
-
-        <label class="pf-field">
-          <span>درصد تخفیف (۱ تا ۹۰)</span>
-          <input id="festPercent" type="number" min="1" max="90" />
-        </label>
-
-        <label class="pf-field">
-          <span>تاریخ و ساعت پایان</span>
-          <input id="festEnds" type="datetime-local" />
-        </label>
+        <label class="pf-field"><span>عنوان جشنواره</span><input id="festTitle" placeholder="جشنواره شب یلدا" /></label>
+        <label class="pf-field"><span>درصد تخفیف (۱ تا ۹۰)</span><input id="festPercent" type="number" min="1" max="90" /></label>
+        <label class="pf-field"><span>تاریخ و ساعت پایان</span><input id="festEnds" type="datetime-local" /></label>
 
         <p class="pf-error" id="festError" hidden></p>
 

@@ -1,7 +1,14 @@
 (function () {
   "use strict";
 
-  var state = { profile: null, geo: [], usernameOk: false, editingId: null };
+  var state = {
+    profile: null,
+    account: null,
+    geo: [],
+    usernameOk: false,
+    editingId: null
+  };
+
   var checkTimer = null;
   var toastTimer = null;
 
@@ -16,7 +23,6 @@
   var usernameWrap = usernameInput.parentElement;
   var usernameMark = document.getElementById("usernameMark");
   var usernameHint = document.getElementById("usernameHint");
-  var phoneInput = document.getElementById("phone");
 
   var addressList = document.getElementById("addressList");
   var addressForm = document.getElementById("addressForm");
@@ -26,9 +32,10 @@
   var provinceList = document.getElementById("provinceList");
   var cityList = document.getElementById("cityList");
 
+  var passwordSheet = document.getElementById("passwordSheet");
+  var passwordError = document.getElementById("passwordError");
   var settingsSheet = document.getElementById("settingsSheet");
   var festError = document.getElementById("festError");
-
   var toastBox = document.getElementById("toast");
 
   function esc(value) {
@@ -48,8 +55,6 @@
     }, 2600);
   }
 
-  /* ---------------- پیام دقیق کمبود پروفایل ---------------- */
-
   function missingMessage(p) {
     if (!p) return "پروفایلت رو تکمیل کن";
     if (!p.fullName) return "نام نمایشی‌ات را وارد کن";
@@ -57,6 +62,24 @@
     if (!p.phone) return "شماره تماس را وارد کن";
     if (!p.addresses || !p.addresses.length) return "یک آدرس ثبت کن";
     return "پروفایلت رو تکمیل کن";
+  }
+
+  /* ---------------- تب‌ها ---------------- */
+
+  var tabs = document.querySelectorAll(".pf-tab");
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener("click", function (event) {
+      var name = event.currentTarget.getAttribute("data-tab");
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle("is-active", tabs[i] === event.currentTarget);
+      }
+      var panels = document.querySelectorAll(".pf-panel");
+      for (var j = 0; j < panels.length; j++) {
+        var active = panels[j].getAttribute("data-panel") === name;
+        panels[j].classList.toggle("is-active", active);
+        panels[j].hidden = !active;
+      }
+    });
   }
 
   /* ---------------- رندر ---------------- */
@@ -98,11 +121,25 @@
 
   function render() {
     var p = state.profile;
+    var a = state.account || {};
     if (!p) return;
+
+    document.getElementById("rowFullName").textContent = p.fullName || "—";
+    document.getElementById("rowUsername").textContent = p.username || "—";
+    document.getElementById("rowNationalId").textContent = p.nationalId || "—";
+    document.getElementById("rowBirthDate").textContent = p.birthDate || "—";
+    document.getElementById("rowPhone").textContent = p.phone || a.mobile || "—";
+    document.getElementById("rowEmail").textContent = p.email || a.email || "—";
+
+    document.getElementById("emailBadge").textContent = p.email || a.email ? "ثبت شده" : "ثبت نشده";
+    document.getElementById("phoneBadge").textContent = p.phone || a.mobile ? "تایید شده" : "ثبت نشده";
 
     fullNameInput.value = p.fullName || "";
     usernameInput.value = p.username || "";
-    phoneInput.value = p.phone || "";
+    document.getElementById("nationalId").value = p.nationalId || "";
+    document.getElementById("birthDate").value = p.birthDate || "";
+    document.getElementById("phone").value = p.phone || a.mobile || "";
+    document.getElementById("email").value = p.email || a.email || "";
 
     var steps = 0;
     if (p.fullName) steps++;
@@ -128,6 +165,18 @@
       state.usernameOk = true;
     }
 
+    var hasPassword = Boolean(a.hasPassword);
+    document.getElementById("passwordTitle").textContent = hasPassword
+      ? "تغییر رمز عبور"
+      : "تعیین رمز عبور";
+    document.getElementById("passwordSub").textContent = hasPassword
+      ? "********"
+      : "هنوز رمزی تعیین نکرده‌اید";
+    document.getElementById("currentPasswordField").hidden = !hasPassword;
+
+    document.getElementById("servicesSub").textContent =
+      a.provider === "google" ? "گوگل متصل است" : "ورود با موبایل و رمز عبور";
+
     renderAddresses(p.addresses || []);
   }
 
@@ -143,6 +192,7 @@
       var data = await response.json();
       if (!data.ok) throw new Error(data.error || "خطا در بارگذاری");
       state.profile = data.profile;
+      state.account = data.account || null;
       render();
     } catch (error) {
       toast(error.message);
@@ -165,7 +215,19 @@
       /* بی‌اهمیت */
     });
 
-  /* ---------------- نام کاربری ---------------- */
+  /* ---------------- ویرایش اطلاعات ---------------- */
+
+  document.getElementById("editInfoBtn").addEventListener("click", function () {
+    document.getElementById("infoDisplay").hidden = true;
+    document.getElementById("infoForm").hidden = false;
+    fullNameInput.focus();
+  });
+
+  document.getElementById("cancelInfo").addEventListener("click", function () {
+    document.getElementById("infoForm").hidden = true;
+    document.getElementById("infoDisplay").hidden = false;
+    render();
+  });
 
   usernameInput.addEventListener("input", function () {
     var value = usernameInput.value.trim();
@@ -211,13 +273,24 @@
     }, 400);
   });
 
-  /* ---------------- ذخیرهٔ پروفایل ---------------- */
+  async function saveProfile(payload) {
+    var response = await fetch("/api/me/profile", {
+      method: "PUT",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    var result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || "ذخیره نشد.");
+    state.profile = result.profile;
+    return result.profile;
+  }
 
-  document.getElementById("saveProfile").addEventListener("click", async function () {
+  document.getElementById("saveInfo").addEventListener("click", async function () {
     var payload = {
       fullName: fullNameInput.value.trim(),
       username: usernameInput.value.trim(),
-      phone: phoneInput.value.trim()
+      nationalId: document.getElementById("nationalId").value.trim(),
+      birthDate: document.getElementById("birthDate").value
     };
 
     var unchanged = state.profile && payload.username === (state.profile.username || "");
@@ -227,24 +300,26 @@
     }
 
     try {
-      var response = await fetch("/api/me/profile", {
-        method: "PUT",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify(payload)
-      });
-      var result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.error || "ذخیره نشد.");
-      state.profile = result.profile;
+      await saveProfile(payload);
+      document.getElementById("infoForm").hidden = true;
+      document.getElementById("infoDisplay").hidden = false;
       render();
+      toast("اطلاعات ذخیره شد.");
+    } catch (error) {
+      toast(error.message);
+    }
+  });
 
-      if (state.profile.completed) {
-        toast("پروفایل کامل شد — به فروشگاه می‌رویم…");
-        setTimeout(function () {
-          location.replace("/");
-        }, 1400);
-      } else {
-        toast("اطلاعات ذخیره شد. " + missingMessage(state.profile));
-      }
+  document.getElementById("saveContact").addEventListener("click", async function () {
+    var payload = {
+      phone: document.getElementById("phone").value.trim(),
+      email: document.getElementById("email").value.trim()
+    };
+
+    try {
+      await saveProfile(payload);
+      render();
+      toast("اطلاعات تماس ذخیره شد.");
     } catch (error) {
       toast(error.message);
     }
@@ -259,13 +334,12 @@
     if (address) {
       state.editingId = address.id;
       provinceInput.value = address.province || "";
+      provinceInput.dispatchEvent(new Event("input"));
       cityInput.value = address.city || "";
       document.getElementById("street").value = address.street || "";
       document.getElementById("plaque").value = address.plaque || "";
       document.getElementById("floor").value = address.floor || "";
       document.getElementById("postalCode").value = address.postalCode || "";
-      provinceInput.dispatchEvent(new Event("input"));
-      cityInput.value = address.city || "";
     } else {
       state.editingId = null;
       addressForm.reset();
@@ -324,9 +398,7 @@
     }
 
     var editing = state.editingId;
-    var url = editing
-      ? "/api/me/addresses/" + encodeURIComponent(editing)
-      : "/api/me/addresses";
+    var url = editing ? "/api/me/addresses/" + encodeURIComponent(editing) : "/api/me/addresses";
 
     try {
       var response = await fetch(url, {
@@ -382,7 +454,78 @@
     }
   });
 
-  /* ---------------- حباب هر ۲۰ ثانیه ---------------- */
+  /* ---------------- تغییر رمز ---------------- */
+
+  document.getElementById("changePasswordBtn").addEventListener("click", function () {
+    passwordError.hidden = true;
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("repeatPassword").value = "";
+    passwordSheet.hidden = false;
+  });
+
+  document.getElementById("passwordClose").addEventListener("click", function () {
+    passwordSheet.hidden = true;
+  });
+
+  passwordSheet.addEventListener("click", function (event) {
+    if (event.target === passwordSheet) passwordSheet.hidden = true;
+  });
+
+  document.getElementById("passwordForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    passwordError.hidden = true;
+
+    var current = document.getElementById("currentPassword").value;
+    var next = document.getElementById("newPassword").value;
+    var repeat = document.getElementById("repeatPassword").value;
+
+    if (next.length < 6) {
+      passwordError.textContent = "رمز جدید باید حداقل ۶ نویسه باشد.";
+      passwordError.hidden = false;
+      return;
+    }
+
+    if (next !== repeat) {
+      passwordError.textContent = "رمز جدید و تکرار آن یکسان نیستند.";
+      passwordError.hidden = false;
+      return;
+    }
+
+    try {
+      var response = await fetch("/api/me/password", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ currentPassword: current, newPassword: next })
+      });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "تغییر رمز ناموفق بود.");
+      passwordSheet.hidden = true;
+      toast("رمز عبور تغییر کرد.");
+      load();
+    } catch (error) {
+      passwordError.textContent = error.message;
+      passwordError.hidden = false;
+    }
+  });
+
+  /* ---------------- حذف حساب ---------------- */
+
+  document.getElementById("deleteAccountBtn").addEventListener("click", async function () {
+    var sure = window.confirm("حساب کاربری شما و همهٔ اطلاعاتش حذف شود؟ این کار برگشت‌پذیر نیست.");
+    if (!sure) return;
+
+    try {
+      var response = await fetch("/api/me", { method: "DELETE" });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "حذف نشد.");
+      location.replace("/login.html");
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
+  /* ---------------- حباب ---------------- */
 
   function showBubble() {
     if (!state.profile || state.profile.completed) return;
@@ -418,7 +561,7 @@
     );
   }
 
-  function openSettings() {
+  document.getElementById("settingsBtn").addEventListener("click", function () {
     festError.hidden = true;
     settingsSheet.hidden = false;
 
@@ -435,9 +578,7 @@
       .catch(function () {
         /* بی‌اهمیت */
       });
-  }
-
-  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  });
 
   document.getElementById("settingsClose").addEventListener("click", function () {
     settingsSheet.hidden = true;
@@ -496,7 +637,7 @@
 
   /* ---------------- خروج ---------------- */
 
-  document.getElementById("logoutBtn").addEventListener("click", function () {
+  function doLogout() {
     fetch("/api/auth/logout", { method: "POST" })
       .catch(function () {
         /* بی‌اهمیت */
@@ -504,7 +645,10 @@
       .then(function () {
         location.replace("/login.html");
       });
-  });
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+  document.getElementById("logoutRow").addEventListener("click", doLogout);
 
   load();
 })();

@@ -80,7 +80,9 @@ async function currentUser(request, env) {
       id: user.id,
       mobile: user.mobile || "",
       email: user.email || "",
-      fullName: user.fullName || ""
+      fullName: user.fullName || "",
+      provider: user.provider || "mobile",
+      hasPassword: Boolean(user.hash)
     };
   } catch {
     return null;
@@ -149,6 +151,11 @@ async function getProfile(env, userKey) {
       fullName: "",
       username: "",
       phone: "",
+      email: "",
+      firstName: "",
+      lastName: "",
+      nationalId: "",
+      birthDate: "",
       addresses: [],
       completed: false
     }
@@ -514,7 +521,61 @@ export default {
       const session = await sessionOf(request, env);
       if (!session) return json({ ok: false, error: "unauthorized" }, 401);
       const profile = await getProfile(env, session.userKey);
-      return json({ ok: true, profile });
+      const user = await currentUser(request, env);
+      return json({ ok: true, profile, account: user });
+    }
+
+    /* تغییر رمز عبور */
+    if (path === "/api/me/password" && method === "POST") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const body = await request.json().catch(() => ({}));
+      const newPassword = String(body.newPassword || "");
+      const currentPassword = String(body.currentPassword || "");
+
+      if (newPassword.length < 6) {
+        return json({ ok: false, error: "رمز جدید باید حداقل ۶ نویسه باشد." }, 400);
+      }
+
+      const userRaw = await env.SHOP_KV.get(session.userKey);
+      if (!userRaw) return json({ ok: false, error: "حساب پیدا نشد." }, 404);
+      const user = JSON.parse(userRaw);
+
+      if (user.hash) {
+        if (!currentPassword) {
+          return json({ ok: false, error: "رمز فعلی را وارد کنید." }, 400);
+        }
+        const check = await hashPassword(currentPassword, user.salt);
+        if (check !== user.hash) {
+          return json({ ok: false, error: "رمز فعلی درست نیست." }, 401);
+        }
+      }
+
+      const salt = randomId(16);
+      user.salt = salt;
+      user.hash = await hashPassword(newPassword, salt);
+      await env.SHOP_KV.put(session.userKey, JSON.stringify(user));
+
+      return json({ ok: true });
+    }
+
+    /* حذف حساب کاربری */
+    if (path === "/api/me" && method === "DELETE") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const profile = await getProfile(env, session.userKey);
+      if (profile.username) await env.SHOP_KV.delete("username:" + profile.username);
+      if (profile.nationalId) await env.SHOP_KV.delete("national:" + profile.nationalId);
+
+      await env.SHOP_KV.delete("profile:" + session.userKey);
+      await env.SHOP_KV.delete(session.userKey);
+      await env.SHOP_KV.delete("session:" + sessionToken(request));
+
+      return json({ ok: true }, 200, {
+        "set-cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+      });
     }
 
     if (path === "/api/me/profile" && method === "PUT") {
@@ -527,6 +588,24 @@ export default {
       const fullName = String(body.fullName || "").trim();
       const username = String(body.username || "").trim();
       const phone = String(body.phone || "").trim();
+      const email = String(body.email || "").trim().toLowerCase();
+      const firstName = String(body.firstName || "").trim();
+      const lastName = String(body.lastName || "").trim();
+      const nationalId = String(body.nationalId || "").trim();
+      const birthDate = String(body.birthDate || "").trim();
+
+      if (nationalId && !/^\d{10}$/.test(nationalId)) {
+        return json({ ok: false, error: "کد ملی باید ۱۰ رقم باشد." }, 400);
+      }
+
+      if (nationalId && nationalId !== profile.nationalId) {
+        const takenId = await env.SHOP_KV.get("national:" + nationalId);
+        if (takenId && takenId !== session.userKey) {
+          return json({ ok: false, error: "این کد ملی قبلاً ثبت شده است." }, 409);
+        }
+        if (profile.nationalId) await env.SHOP_KV.delete("national:" + profile.nationalId);
+        await env.SHOP_KV.put("national:" + nationalId, session.userKey);
+      }
 
       if (username && !/^[A-Za-z0-9_]{4,24}$/.test(username)) {
         return json({ ok: false, error: "نام کاربری باید ۴ تا ۲۴ نویسهٔ انگلیسی باشد." }, 400);
@@ -544,6 +623,11 @@ export default {
       if (fullName) profile.fullName = fullName;
       if (username) profile.username = username;
       if (phone) profile.phone = phone;
+      if (email) profile.email = email;
+      if (firstName) profile.firstName = firstName;
+      if (lastName) profile.lastName = lastName;
+      if (nationalId) profile.nationalId = nationalId;
+      if (birthDate) profile.birthDate = birthDate;
       profile.completed = Boolean(
         profile.fullName && profile.username && profile.phone && profile.addresses.length
       );
