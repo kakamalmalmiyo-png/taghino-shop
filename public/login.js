@@ -28,6 +28,20 @@
     }, 300);
   }
 
+  async function goAfterLogin() {
+    try {
+      var response = await fetch("/api/me/profile", { headers: { accept: "application/json" } });
+      var data = await response.json();
+      if (data && data.ok && data.profile && data.profile.completed) {
+        location.replace("/");
+        return;
+      }
+    } catch (error) {
+      /* بی‌اهمیت */
+    }
+    location.replace("/profile.html");
+  }
+
   function toast(text) {
     toastBox.textContent = text;
     toastBox.hidden = false;
@@ -112,7 +126,7 @@
 
       if (result.token) localStorage.setItem("taghino.session", result.token);
       localStorage.setItem("taghino.bio", "1");
-      location.replace("/profile.html");
+      goAfterLogin();
     } catch (error) {
       formError.textContent = error.message;
       formError.hidden = false;
@@ -160,7 +174,7 @@
         }
       });
       if (!assertion) throw new Error("تأیید نشد.");
-      location.replace("/profile.html");
+      goAfterLogin();
     } catch (error) {
       toast("ورود با اثر انگشت انجام نشد. با رمز عبور وارد شوید.");
       openSheet("login");
@@ -255,7 +269,7 @@
       if (!response.ok || !result.ok) throw new Error(result.error || "کد تأیید نشد.");
 
       if (result.token) localStorage.setItem("taghino.session", result.token);
-      location.replace("/profile.html");
+      goAfterLogin();
     } catch (error) {
       emailError.textContent = error.message;
       emailError.hidden = false;

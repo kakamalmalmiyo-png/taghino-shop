@@ -389,10 +389,12 @@ export default {
       }
 
       const token = await createSession(env, user, "emailuser:" + email);
+      const profile = await getProfile(env, "emailuser:" + email);
+      const target = profile.completed ? "/" : "/profile.html";
 
       return new Response(null, {
         status: 302,
-        headers: { location: "/profile.html", "set-cookie": sessionCookie(token) }
+        headers: { location: target, "set-cookie": sessionCookie(token) }
       });
     }
 
