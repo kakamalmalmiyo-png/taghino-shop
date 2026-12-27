@@ -1,0 +1,15 @@
+name = "taghino-shop"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# فایل‌های UI از پوشهٔ public سرو می‌شوند
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# شناسهٔ فضای KV را از داشبورد Cloudflare بگیرید:
+# Workers & Pages  ->  KV  ->  Create instance  ->  نام: taghino-shop-kv
+# بعد شناسهٔ نمایش‌داده‌شده را جای PUT_KV_ID_HERE بگذارید
+[[kv_namespaces]]
+binding = "SHOP_KV"
+id = "PUT_KV_ID_HERE"
