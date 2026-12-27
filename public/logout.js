@@ -5,9 +5,11 @@
     ".tg-logout{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}",
     ".tg-logout:hover{transform:translateY(-1px) scale(1.06);border-color:#e02020;box-shadow:0 10px 22px -14px rgba(224,32,32,.95)}",
     ".tg-logout:active{transform:scale(.95)}",
-    ".tg-logout svg{width:20px;height:20px;display:block}",
-    "body.tg-exit{animation:tgExit .72s cubic-bezier(.4,0,.6,1) forwards;transform-origin:center center;pointer-events:none}",
-    "@keyframes tgExit{0%{transform:scale(1);opacity:1;filter:blur(0)}55%{transform:scale(.9) rotate(-1deg);opacity:.75;filter:blur(1px)}100%{transform:scale(.6) rotate(-3deg);opacity:0;filter:blur(8px)}}"
+    ".tg-logout svg{width:20px;height:20px;display:block;overflow:visible}",
+    ".tg-logout:hover .tg-arrow{animation:tgArrow .8s ease-in-out infinite}",
+    "@keyframes tgArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(-3.5px)}}",
+    "body.tg-exit{animation:tgExit .85s cubic-bezier(.55,0,.75,0) forwards;transform-origin:var(--tg-exit-x,50%) var(--tg-exit-y,50%);pointer-events:none;overflow:hidden}",
+    "@keyframes tgExit{0%{transform:scale(1);opacity:1;filter:blur(0)}55%{transform:scale(.6);opacity:.85;filter:blur(2px)}100%{transform:scale(.04);opacity:0;filter:blur(12px)}}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -18,8 +20,10 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<rect x="9.5" y="3" width="10.5" height="18" rx="2" fill="#b5763a" stroke="#7a4a1f" stroke-width="1.2"/>' +
     '<circle cx="17.2" cy="12" r="1" fill="#5a3413"/>' +
+    '<g class="tg-arrow">' +
     '<path d="M8.5 12H2.5" stroke="#e02020" stroke-width="2.2" stroke-linecap="round"/>' +
     '<path d="M5.5 8.8 2.2 12l3.3 3.2" fill="none" stroke="#e02020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</g>" +
     "</svg>";
 
   function mount() {
@@ -43,7 +47,18 @@
     button.innerHTML = ICON;
 
     button.addEventListener("click", function () {
+      var rect = button.getBoundingClientRect();
+      document.documentElement.style.setProperty(
+        "--tg-exit-x",
+        rect.left + rect.width / 2 + "px"
+      );
+      document.documentElement.style.setProperty(
+        "--tg-exit-y",
+        rect.top + rect.height / 2 + "px"
+      );
+
       document.body.classList.add("tg-exit");
+
       setTimeout(function () {
         fetch("/api/auth/logout", { method: "POST" })
           .catch(function () {
@@ -52,7 +67,7 @@
           .then(function () {
             location.replace("/login.html");
           });
-      }, 700);
+      }, 780);
     });
 
     actions.prepend(button);
