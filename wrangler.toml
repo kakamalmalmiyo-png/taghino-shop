@@ -6,6 +6,7 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+run_worker_first = true
 
 # شناسهٔ فضای KV را از داشبورد Cloudflare بگیرید:
 # Workers & Pages  ->  KV  ->  Create instance  ->  نام: taghino-shop-kv
