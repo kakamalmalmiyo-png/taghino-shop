@@ -1,15 +1,99 @@
 import PRODUCTS from "../data/seed.json";
 
 const MAX_COMPARE = 4;
+const SESSION_COOKIE = "taghino_session";
+const SESSION_DAYS = 30;
 
-function json(data, status = 200) {
+/* ------------------------------------------------------------------ */
+/* کمکی‌ها                                                             */
+/* ------------------------------------------------------------------ */
+
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store"
+      "cache-control": "no-store",
+      ...headers
     }
   });
+}
+
+function randomId(bytes = 24) {
+  const buffer = crypto.getRandomValues(new Uint8Array(bytes));
+  return Array.from(buffer)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function normalizeMobile(value) {
+  return String(value || "")
+    .replace(/[^\d]/g, "")
+    .replace(/^0+/, "");
+}
+
+async function hashPassword(password, salt) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, [
+    "deriveBits"
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: encoder.encode(salt), iterations: 100000, hash: "SHA-256" },
+    key,
+    256
+  );
+  return Array.from(new Uint8Array(bits))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function getCookie(request, name) {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index === -1) continue;
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return "";
+}
+
+function bearer(request) {
+  const header = request.headers.get("authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
+}
+
+function sessionToken(request) {
+  return getCookie(request, SESSION_COOKIE) || bearer(request);
+}
+
+async function currentUser(request, env) {
+  const token = sessionToken(request);
+  if (!token) return null;
+  const raw = await env.SHOP_KV.get("session:" + token);
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw);
+    const userRaw = await env.SHOP_KV.get("user:" + session.mobile);
+    if (!userRaw) return null;
+    const user = JSON.parse(userRaw);
+    return { id: user.id, mobile: user.mobile, fullName: user.fullName };
+  } catch {
+    return null;
+  }
+}
+
+async function createSession(env, user) {
+  const token = randomId(24);
+  await env.SHOP_KV.put(
+    "session:" + token,
+    JSON.stringify({ userId: user.id, mobile: user.mobile, createdAt: Date.now() })
+  );
+  return token;
+}
+
+function sessionCookie(token) {
+  const maxAge = SESSION_DAYS * 24 * 60 * 60;
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 async function readState(env, key, fallback) {
@@ -43,16 +127,107 @@ function byId(id) {
   return PRODUCTS.find((p) => String(p.id) === String(id));
 }
 
+/* ------------------------------------------------------------------ */
+/* Worker                                                              */
+/* ------------------------------------------------------------------ */
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "") || "/";
+    const method = request.method;
+
+    /* ---------------- صفحهٔ ورود ---------------- */
+
+    if (path === "/login.html" || path === "/login") {
+      return env.ASSETS.fetch(request);
+    }
+
+    /* ---------------- محافظ صفحهٔ اصلی ---------------- */
+
+    if (path === "/" || path === "/index.html") {
+      const user = await currentUser(request, env);
+      if (!user) return Response.redirect(new URL("/login.html", url).toString(), 302);
+      return env.ASSETS.fetch(request);
+    }
+
+    /* ---------------- API ---------------- */
 
     if (!path.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }
 
-    const method = request.method;
+    /* ثبت‌نام */
+    if (path === "/api/auth/register" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const mobile = normalizeMobile(body.mobile);
+      const password = String(body.password || "");
+      const fullName = String(body.fullName || "").trim();
+
+      if (mobile.length < 10) return json({ ok: false, error: "شماره موبایل معتبر نیست." }, 400);
+      if (password.length < 6) {
+        return json({ ok: false, error: "رمز عبور باید حداقل ۶ نویسه باشد." }, 400);
+      }
+      if (await env.SHOP_KV.get("user:" + mobile)) {
+        return json({ ok: false, error: "این شماره قبلاً ثبت شده است." }, 409);
+      }
+
+      const salt = randomId(16);
+      const hash = await hashPassword(password, salt);
+      const user = {
+        id: randomId(12),
+        mobile,
+        fullName,
+        salt,
+        hash,
+        createdAt: new Date().toISOString()
+      };
+      await env.SHOP_KV.put("user:" + mobile, JSON.stringify(user));
+
+      const token = await createSession(env, user);
+      return json(
+        { ok: true, token, user: { id: user.id, mobile, fullName } },
+        200,
+        { "set-cookie": sessionCookie(token) }
+      );
+    }
+
+    /* ورود */
+    if (path === "/api/auth/login" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const mobile = normalizeMobile(body.mobile);
+      const password = String(body.password || "");
+
+      const raw = await env.SHOP_KV.get("user:" + mobile);
+      if (!raw) return json({ ok: false, error: "کاربری با این شماره پیدا نشد." }, 401);
+
+      const user = JSON.parse(raw);
+      const hash = await hashPassword(password, user.salt);
+      if (hash !== user.hash) return json({ ok: false, error: "رمز عبور اشتباه است." }, 401);
+
+      const token = await createSession(env, user);
+      return json(
+        { ok: true, token, user: { id: user.id, mobile: user.mobile, fullName: user.fullName } },
+        200,
+        { "set-cookie": sessionCookie(token) }
+      );
+    }
+
+    /* نشست */
+    if (path === "/api/auth/session" && method === "GET") {
+      const user = await currentUser(request, env);
+      if (!user) return json({ ok: false, error: "unauthorized" }, 401);
+      return json({ ok: true, user });
+    }
+
+    /* خروج */
+    if (path === "/api/auth/logout" && method === "POST") {
+      const token = sessionToken(request);
+      if (token) await env.SHOP_KV.delete("session:" + token);
+      return json({ ok: true }, 200, {
+        "set-cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+      });
+    }
 
     /* ---------------- محصولات ---------------- */
 
@@ -73,12 +248,7 @@ export default {
       const favorites = await readState(env, "favorites", []);
       const compare = await readState(env, "compare", []);
       const cart = await readState(env, "cart", []);
-      return json({
-        favorites,
-        compare,
-        cartCount: cart.length,
-        maxCompare: MAX_COMPARE
-      });
+      return json({ favorites, compare, cartCount: cart.length, maxCompare: MAX_COMPARE });
     }
 
     /* ---------------- علاقه‌مندی ---------------- */

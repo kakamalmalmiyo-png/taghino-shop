@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0b1f" />
+    <title>ورود به طاقینو</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/login.css" />
+  </head>
+  <body>
+    <div class="waves" aria-hidden="true">
+      <span class="wave wave-1"></span>
+      <span class="wave wave-2"></span>
+      <span class="wave wave-3"></span>
+    </div>
+
+    <main class="login-shell">
+      <h1 class="login-title">ورود به طاقینو</h1>
+      <p class="login-sub">با اثر انگشت یا رمز عبور وارد شوید</p>
+
+      <button class="btn-bio" id="bioBtn" type="button">
+        <span class="btn-label">ورود با اثر انگشت</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4c-3.9 0-7 3.1-7 7v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M19 11v2c0 3.9-3.1 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M12 7.5c-1.9 0-3.5 1.6-3.5 3.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M15.5 11v3c0 1.9-1.6 3.5-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M12 11v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button class="btn-pass" id="passBtn" type="button">
+        <span class="btn-label">ورود با رمز عبور</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="12" cy="15.2" r="1.3" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <div class="divider"><span>یا</span></div>
+
+      <div class="socials">
+        <button class="social" type="button" data-social="google" title="ورود با گوگل">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/>
+            <path d="M12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/>
+            <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" fill="#FBBC05"/>
+            <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" fill="#EA4335"/>
+          </svg>
+        </button>
+
+        <button class="social" type="button" data-social="telegram" title="ورود با تلگرام">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.5 4.3 2.9 11.5c-.9.3-.9 1.5.1 1.7l4.6 1.2 1.8 5.4c.2.7 1.1.9 1.6.3l2.5-2.6 4.7 3.4c.6.4 1.4.1 1.6-.6l3.1-14.7c.2-.9-.7-1.6-1.4-1.3z" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <button class="social" type="button" data-social="phone" title="ورود با موبایل">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10.5 5.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="12" cy="18.2" r="1.1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="register-line">
+        حساب کاربری ندارید؟
+        <button class="link" id="registerLink" type="button">ثبت نام کنید</button>
+      </p>
+    </main>
+
+    <!-- فرم ورود / ثبت‌نام -->
+    <div class="sheet" id="sheet" hidden>
+      <form class="sheet-card" id="authForm" novalidate>
+        <div class="sheet-head">
+          <h2 id="sheetTitle">ورود با رمز عبور</h2>
+          <button class="sheet-close" type="button" id="sheetClose" aria-label="بستن">×</button>
+        </div>
+
+        <label class="field" id="nameField" hidden>
+          <span>نام و نام خانوادگی</span>
+          <input name="fullName" type="text" autocomplete="name" />
+        </label>
+
+        <label class="field">
+          <span>شماره موبایل</span>
+          <input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxxx" required />
+        </label>
+
+        <label class="field">
+          <span>رمز عبور</span>
+          <input name="password" type="password" autocomplete="current-password" minlength="6" required />
+        </label>
+
+        <p class="form-error" id="formError" hidden></p>
+
+        <button class="btn-gold" type="submit" id="submitBtn">ورود</button>
+
+        <button class="link switch" type="button" id="switchMode">ثبت نام کنید</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="/login.js"></script>
+  </body>
+</html>
