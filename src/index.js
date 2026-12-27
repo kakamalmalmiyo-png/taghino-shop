@@ -163,7 +163,19 @@ export default {
     if (path === "/" || path === "/index.html") {
       const user = await currentUser(request, env);
       if (!user) return Response.redirect(new URL("/login.html", url).toString(), 302);
-      return env.ASSETS.fetch(request);
+
+      const assetResponse = await env.ASSETS.fetch(request);
+      const html = await assetResponse.text();
+      const injected = html.includes("/logout.js")
+        ? html
+        : html.replace("</body>", '<script src="/logout.js"></script></body>');
+
+      return new Response(injected, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store"
+        }
+      });
     }
 
     /* ---------------- API ---------------- */
