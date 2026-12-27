@@ -231,9 +231,9 @@ export default {
 
       const assetResponse = await env.ASSETS.fetch(request);
       const html = await assetResponse.text();
-      const injected = html.includes("/logout.js")
+      const injected = html.includes("/nav.js")
         ? html
-        : html.replace("</body>", '<script src="/logout.js"></script></body>');
+        : html.replace("</body>", '<script src="/nav.js"></script></body>');
 
       return new Response(injected, {
         headers: {
@@ -581,6 +581,38 @@ export default {
     }
 
     const addressMatch = path.match(/^\/api\/me\/addresses\/([^/]+)$/);
+
+    if (addressMatch && method === "PUT") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const body = await request.json().catch(() => ({}));
+      const profile = await getProfile(env, session.userKey);
+      const id = decodeURIComponent(addressMatch[1]);
+      const index = profile.addresses.findIndex((a) => a.id === id);
+      if (index === -1) return json({ ok: false, error: "آدرس پیدا نشد." }, 404);
+
+      const current = profile.addresses[index];
+      const next = {
+        id: current.id,
+        province: String(body.province || current.province).trim(),
+        city: String(body.city || current.city).trim(),
+        street: String(body.street || current.street).trim(),
+        plaque: String(body.plaque || current.plaque).trim(),
+        floor: body.floor === undefined ? current.floor : String(body.floor).trim(),
+        postalCode:
+          body.postalCode === undefined ? current.postalCode : String(body.postalCode).trim()
+      };
+
+      if (!next.province || !next.city || !next.street || !next.plaque) {
+        return json({ ok: false, error: "استان، شهر، خیابان و پلاک الزامی است." }, 400);
+      }
+
+      profile.addresses[index] = next;
+      await writeState(env, "profile:" + session.userKey, profile);
+      return json({ ok: true, profile });
+    }
+
     if (addressMatch && method === "DELETE") {
       const session = await sessionOf(request, env);
       if (!session) return json({ ok: false, error: "unauthorized" }, 401);

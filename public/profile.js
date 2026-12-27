@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var state = { profile: null, geo: [], usernameOk: false };
+  var state = { profile: null, geo: [], usernameOk: false, editingId: null };
   var checkTimer = null;
   var toastTimer = null;
 
@@ -26,6 +26,9 @@
   var provinceList = document.getElementById("provinceList");
   var cityList = document.getElementById("cityList");
 
+  var settingsSheet = document.getElementById("settingsSheet");
+  var festError = document.getElementById("festError");
+
   var toastBox = document.getElementById("toast");
 
   function esc(value) {
@@ -43,6 +46,17 @@
     toastTimer = setTimeout(function () {
       toastBox.hidden = true;
     }, 2600);
+  }
+
+  /* ---------------- پیام دقیق کمبود پروفایل ---------------- */
+
+  function missingMessage(p) {
+    if (!p) return "پروفایلت رو تکمیل کن";
+    if (!p.fullName) return "نام نمایشی‌ات را وارد کن";
+    if (!p.username) return "یک نام کاربری انگلیسی انتخاب کن";
+    if (!p.phone) return "شماره تماس را وارد کن";
+    if (!p.addresses || !p.addresses.length) return "یک آدرس ثبت کن";
+    return "پروفایلت رو تکمیل کن";
   }
 
   /* ---------------- رندر ---------------- */
@@ -69,9 +83,14 @@
           (a.floor ? " — " + esc(a.floor) : "") +
           "</small>" +
           (a.postalCode ? "<small>کد پستی: " + esc(a.postalCode) + "</small>" : "") +
-          '</div><button type="button" data-del="' +
+          '</div><div class="pf-address-actions">' +
+          '<button type="button" data-edit="' +
           esc(a.id) +
-          '">حذف</button></div>'
+          '">ویرایش</button>' +
+          '<button type="button" data-del="' +
+          esc(a.id) +
+          '">حذف</button>' +
+          "</div></div>"
         );
       })
       .join("");
@@ -100,7 +119,7 @@
     } else {
       avatarWrap.classList.add("is-active");
       heroTitle.textContent = "پروفایل خود را تکمیل کنید";
-      heroSub.textContent = "برای ثبت سفارش، اطلاعات و آدرس را کامل کنید.";
+      heroSub.textContent = missingMessage(p);
     }
 
     if (p.username) {
@@ -217,7 +236,15 @@
       if (!response.ok || !result.ok) throw new Error(result.error || "ذخیره نشد.");
       state.profile = result.profile;
       render();
-      toast("اطلاعات ذخیره شد.");
+
+      if (state.profile.completed) {
+        toast("پروفایل کامل شد — به فروشگاه می‌رویم…");
+        setTimeout(function () {
+          location.replace("/");
+        }, 1400);
+      } else {
+        toast("اطلاعات ذخیره شد. " + missingMessage(state.profile));
+      }
     } catch (error) {
       toast(error.message);
     }
@@ -225,14 +252,36 @@
 
   /* ---------------- آدرس‌ها ---------------- */
 
-  document.getElementById("addAddressBtn").addEventListener("click", function () {
+  function openAddressForm(address) {
     addressForm.hidden = false;
+    addressError.hidden = true;
+
+    if (address) {
+      state.editingId = address.id;
+      provinceInput.value = address.province || "";
+      cityInput.value = address.city || "";
+      document.getElementById("street").value = address.street || "";
+      document.getElementById("plaque").value = address.plaque || "";
+      document.getElementById("floor").value = address.floor || "";
+      document.getElementById("postalCode").value = address.postalCode || "";
+      provinceInput.dispatchEvent(new Event("input"));
+      cityInput.value = address.city || "";
+    } else {
+      state.editingId = null;
+      addressForm.reset();
+    }
+
     provinceInput.focus();
+  }
+
+  document.getElementById("addAddressBtn").addEventListener("click", function () {
+    openAddressForm(null);
   });
 
   document.getElementById("cancelAddress").addEventListener("click", function () {
     addressForm.hidden = true;
     addressForm.reset();
+    state.editingId = null;
     addressError.hidden = true;
   });
 
@@ -274,19 +323,25 @@
       return;
     }
 
+    var editing = state.editingId;
+    var url = editing
+      ? "/api/me/addresses/" + encodeURIComponent(editing)
+      : "/api/me/addresses";
+
     try {
-      var response = await fetch("/api/me/addresses", {
-        method: "POST",
+      var response = await fetch(url, {
+        method: editing ? "PUT" : "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify(payload)
       });
       var result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "ثبت نشد.");
       state.profile = result.profile;
+      state.editingId = null;
       addressForm.reset();
       addressForm.hidden = true;
       render();
-      toast("آدرس ثبت شد.");
+      toast(editing ? "آدرس ویرایش شد." : "آدرس ثبت شد.");
     } catch (error) {
       addressError.textContent = error.message;
       addressError.hidden = false;
@@ -294,11 +349,26 @@
   });
 
   addressList.addEventListener("click", async function (event) {
-    var id = event.target.getAttribute && event.target.getAttribute("data-del");
-    if (!id) return;
+    var target = event.target;
+    if (!target.getAttribute) return;
+
+    var editId = target.getAttribute("data-edit");
+    if (editId) {
+      var list = (state.profile && state.profile.addresses) || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === editId) {
+          openAddressForm(list[i]);
+          break;
+        }
+      }
+      return;
+    }
+
+    var delId = target.getAttribute("data-del");
+    if (!delId) return;
 
     try {
-      var response = await fetch("/api/me/addresses/" + encodeURIComponent(id), {
+      var response = await fetch("/api/me/addresses/" + encodeURIComponent(delId), {
         method: "DELETE",
         headers: { accept: "application/json" }
       });
@@ -316,6 +386,7 @@
 
   function showBubble() {
     if (!state.profile || state.profile.completed) return;
+    bubble.textContent = missingMessage(state.profile);
     bubble.hidden = false;
     setTimeout(function () {
       bubble.hidden = true;
@@ -324,6 +395,104 @@
 
   setInterval(showBubble, 20000);
   setTimeout(showBubble, 2500);
+
+  /* ---------------- تنظیمات ---------------- */
+
+  function toLocalInput(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var pad = function (n) {
+      return String(n).padStart(2, "0");
+    };
+    return (
+      d.getFullYear() +
+      "-" +
+      pad(d.getMonth() + 1) +
+      "-" +
+      pad(d.getDate()) +
+      "T" +
+      pad(d.getHours()) +
+      ":" +
+      pad(d.getMinutes())
+    );
+  }
+
+  function openSettings() {
+    festError.hidden = true;
+    settingsSheet.hidden = false;
+
+    fetch("/api/festival")
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        var f = (data && data.festival) || {};
+        document.getElementById("festTitle").value = f.title || "";
+        document.getElementById("festPercent").value = f.percent || "";
+        document.getElementById("festEnds").value = toLocalInput(f.ends_at);
+      })
+      .catch(function () {
+        /* بی‌اهمیت */
+      });
+  }
+
+  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+
+  document.getElementById("settingsClose").addEventListener("click", function () {
+    settingsSheet.hidden = true;
+  });
+
+  settingsSheet.addEventListener("click", function (event) {
+    if (event.target === settingsSheet) settingsSheet.hidden = true;
+  });
+
+  document.getElementById("festSave").addEventListener("click", async function () {
+    festError.hidden = true;
+
+    var title = document.getElementById("festTitle").value.trim() || "جشنواره";
+    var percent = Number(document.getElementById("festPercent").value);
+    var endsValue = document.getElementById("festEnds").value;
+
+    if (!endsValue) {
+      festError.textContent = "تاریخ پایان را انتخاب کنید.";
+      festError.hidden = false;
+      return;
+    }
+
+    try {
+      var response = await fetch("/api/festival", {
+        method: "PUT",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          enabled: true,
+          title: title,
+          percent: percent,
+          ends_at: new Date(endsValue).toISOString()
+        })
+      });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "ذخیره نشد.");
+      toast("جشنواره فعال شد.");
+      settingsSheet.hidden = true;
+    } catch (error) {
+      festError.textContent = error.message;
+      festError.hidden = false;
+    }
+  });
+
+  document.getElementById("festStop").addEventListener("click", async function () {
+    try {
+      var response = await fetch("/api/festival", { method: "DELETE" });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "لغو نشد.");
+      toast("جشنواره لغو شد.");
+      settingsSheet.hidden = true;
+    } catch (error) {
+      festError.textContent = error.message;
+      festError.hidden = false;
+    }
+  });
 
   /* ---------------- خروج ---------------- */
 

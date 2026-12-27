@@ -1,0 +1,167 @@
+(function () {
+  "use strict";
+
+  var CSS = [
+    "body.tg-has-nav{padding-bottom:84px}",
+    ".tg-nav{position:fixed;inset-inline:0;bottom:0;z-index:60;display:flex;justify-content:space-around;gap:4px;max-width:720px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(17,22,30,.95);backdrop-filter:blur(16px) saturate(140%);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -12px 30px -20px rgba(0,0,0,.9)}",
+    ".tg-nav-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;padding:6px 2px;border-radius:12px;color:#8d97a8;text-decoration:none;font-size:10.5px;transition:color .18s ease,background .18s ease}",
+    ".tg-nav-item svg{width:22px;height:22px;display:block}",
+    ".tg-nav-item:hover,.tg-nav-item.is-active{color:#2fd4a7;background:rgba(47,212,167,.08)}",
+    ".tg-hand{position:absolute;top:-7px;inset-inline-end:8px;width:20px;height:20px;display:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}",
+    ".tg-nav-profile.needs .tg-hand{display:block;transform-origin:70% 85%;animation:tgHand 1.6s ease-in-out infinite}",
+    "@keyframes tgHand{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}",
+    ".tg-bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:12px;padding:6px 12px;border-radius:12px;background:linear-gradient(140deg,#2fd4a7,#7c9cff);color:#04231b;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 12px 26px -14px rgba(47,212,167,.9);animation:tgBubble .3s ease both}",
+    ".tg-bubble::after{content:'';position:absolute;bottom:-5px;left:50%;margin-left:-5px;width:10px;height:10px;background:#7c9cff;transform:rotate(45deg);border-radius:2px}",
+    "@keyframes tgBubble{from{opacity:0;transform:translate(-50%,6px) scale(.9)}}",
+    ".tg-logout{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:transform .2s ease,border-color .2s ease}",
+    ".tg-logout:hover{transform:translateY(-1px) scale(1.06);border-color:#e02020}",
+    ".tg-logout svg{width:20px;height:20px;display:block;overflow:visible}",
+    ".tg-logout:hover .tg-arrow{animation:tgArrow .8s ease-in-out infinite}",
+    "@keyframes tgArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(-3.5px)}}",
+    "body.tg-exit{animation:tgExit .85s cubic-bezier(.55,0,.75,0) forwards;transform-origin:var(--tg-exit-x,50%) var(--tg-exit-y,50%);pointer-events:none;overflow:hidden}",
+    "@keyframes tgExit{0%{transform:scale(1);opacity:1;filter:blur(0)}55%{transform:scale(.6);opacity:.85;filter:blur(2px)}100%{transform:scale(.04);opacity:0;filter:blur(12px)}}"
+  ].join("\n");
+
+  var style = document.createElement("style");
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  var ICONS = {
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 12 3l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.3c-.4 0-.8-.1-1.1-.4C7.6 17.1 4 14.1 4 10.4 4 7.9 6 6 8.4 6c1.4 0 2.7.7 3.6 1.8C12.9 6.7 14.2 6 15.6 6 18 6 20 7.9 20 10.4c0 3.7-3.6 6.7-6.9 9.5-.3.3-.7.4-1.1.4z"/></svg>',
+    compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h13M14 5.5l3.5 3-3.5 3M19.5 15.5h-13M10 12.5l-3.5 3 3.5 3"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c0-3.6 3.2-6 7.2-6s7.2 2.4 7.2 6"/></svg>',
+    hand: '<svg viewBox="0 0 24 24"><path d="M8 11V5.6a1.4 1.4 0 0 1 2.8 0V10m0-.4V4.4a1.4 1.4 0 0 1 2.8 0V10m0-.4V5.6a1.4 1.4 0 0 1 2.8 0V12m0-2.2a1.4 1.4 0 0 1 2.8 0v4.4c0 3.4-2.6 6.2-6 6.2h-1.6c-2 0-3.4-.9-4.4-2.4L5 14.6a1.5 1.5 0 0 1 2.5-1.6L8.8 15" fill="#f2c94c" stroke="#c99a2e" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+    door: '<svg viewBox="0 0 24 24"><rect x="9.5" y="3" width="10.5" height="18" rx="2" fill="#b5763a" stroke="#7a4a1f" stroke-width="1.2"/><circle cx="17.2" cy="12" r="1" fill="#5a3413"/><g class="tg-arrow"><path d="M8.5 12H2.5" stroke="#e02020" stroke-width="2.2" stroke-linecap="round"/><path d="M5.5 8.8 2.2 12l3.3 3.2" fill="none" stroke="#e02020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+  };
+
+  var profileComplete = null;
+  var bubbleTimer = null;
+
+  function buildNav() {
+    if (document.getElementById("tgNav")) return;
+
+    var nav = document.createElement("nav");
+    nav.id = "tgNav";
+    nav.className = "tg-nav";
+    nav.innerHTML =
+      '<a class="tg-nav-item" href="/">' + ICONS.shop + "<span>فروشگاه</span></a>" +
+      '<a class="tg-nav-item" href="/#/cart">' + ICONS.cart + "<span>سبد</span></a>" +
+      '<a class="tg-nav-item" href="/#/favorites">' + ICONS.heart + "<span>علاقه‌مندی</span></a>" +
+      '<a class="tg-nav-item" href="/#/compare">' + ICONS.compare + "<span>مقایسه</span></a>" +
+      '<a class="tg-nav-item tg-nav-profile" id="tgNavProfile" href="/profile.html">' +
+      ICONS.user +
+      "<span>حساب من</span>" +
+      '<i class="tg-hand">' + ICONS.hand + "</i>" +
+      '<b class="tg-bubble" hidden>پروفایلت رو تکمیل کن</b>' +
+      "</a>";
+
+    document.body.appendChild(nav);
+    document.body.classList.add("tg-has-nav");
+
+    var path = location.pathname + location.hash;
+    var items = nav.querySelectorAll(".tg-nav-item");
+    for (var i = 0; i < items.length; i++) {
+      var href = items[i].getAttribute("href");
+      if (href === "/" && (path === "/" || path === "/#/")) items[i].classList.add("is-active");
+      if (href !== "/" && path.indexOf(href.replace("/#", "#")) !== -1) items[i].classList.add("is-active");
+    }
+  }
+
+  function showBubble() {
+    var item = document.getElementById("tgNavProfile");
+    if (!item || profileComplete !== false) return;
+    var bubble = item.querySelector(".tg-bubble");
+    if (!bubble) return;
+    bubble.hidden = false;
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () {
+      bubble.hidden = true;
+    }, 4200);
+  }
+
+  function checkProfile() {
+    fetch("/api/me/profile", { headers: { accept: "application/json" } })
+      .then(function (response) {
+        if (response.status === 401) return null;
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        profileComplete = Boolean(data.profile && data.profile.completed);
+        var item = document.getElementById("tgNavProfile");
+        if (!item) return;
+        if (profileComplete) {
+          item.classList.remove("needs");
+          var bubble = item.querySelector(".tg-bubble");
+          if (bubble) bubble.hidden = true;
+        } else {
+          item.classList.add("needs");
+          setTimeout(showBubble, 2000);
+          setInterval(showBubble, 20000);
+        }
+      })
+      .catch(function () {
+        /* بی‌اهمیت */
+      });
+  }
+
+  function buildLogout() {
+    if (document.getElementById("tgLogout")) return;
+
+    var actions = document.querySelector(".top-actions");
+    if (!actions) {
+      var header = document.querySelector(".topbar") || document.querySelector("header");
+      if (!header) return;
+      actions = document.createElement("div");
+      actions.className = "top-actions";
+      header.appendChild(actions);
+    }
+
+    var button = document.createElement("button");
+    button.id = "tgLogout";
+    button.type = "button";
+    button.className = "tg-logout";
+    button.title = "خروج از حساب";
+    button.setAttribute("aria-label", "خروج از حساب");
+    button.innerHTML = ICONS.door;
+
+    button.addEventListener("click", function () {
+      var rect = button.getBoundingClientRect();
+      document.documentElement.style.setProperty("--tg-exit-x", rect.left + rect.width / 2 + "px");
+      document.documentElement.style.setProperty("--tg-exit-y", rect.top + rect.height / 2 + "px");
+      document.body.classList.add("tg-exit");
+
+      setTimeout(function () {
+        fetch("/api/auth/logout", { method: "POST" })
+          .catch(function () {
+            /* بی‌اهمیت */
+          })
+          .then(function () {
+            location.replace("/login.html");
+          });
+      }, 780);
+    });
+
+    actions.prepend(button);
+  }
+
+  function boot() {
+    buildNav();
+    buildLogout();
+    checkProfile();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+  var observer = new MutationObserver(function () {
+    buildNav();
+    buildLogout();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();

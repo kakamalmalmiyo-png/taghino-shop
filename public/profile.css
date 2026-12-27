@@ -65,6 +65,91 @@ body {
   font-weight: 800;
 }
 
+.pf-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-settings-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.pf-settings-btn:hover {
+  transform: rotate(-12deg) scale(1.06);
+  border-color: var(--accent);
+}
+
+/* شیت تنظیمات */
+.pf-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.pf-sheet[hidden] {
+  display: none !important;
+}
+
+.pf-sheet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  padding: 20px 20px 26px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--solid);
+  animation: pfSheetUp 0.26s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes pfSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.pf-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pf-sheet-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pf-sheet-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+
 .pf-logout {
   padding: 6px 14px;
   border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
@@ -398,6 +483,12 @@ body {
   color: var(--muted);
 }
 
+.pf-address-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
 .pf-address button {
   padding: 4px 10px;
   border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
@@ -407,6 +498,11 @@ body {
   font: inherit;
   font-size: 11.5px;
   cursor: pointer;
+}
+
+.pf-address button[data-edit] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
 }
 
 .pf-empty {
