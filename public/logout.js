@@ -38,6 +38,19 @@
       header.appendChild(actions);
     }
 
+    if (!document.getElementById("tgProfile")) {
+      var profileLink = document.createElement("a");
+      profileLink.id = "tgProfile";
+      profileLink.href = "/profile.html";
+      profileLink.className = "tg-logout";
+      profileLink.title = "حساب کاربری";
+      profileLink.setAttribute("aria-label", "حساب کاربری");
+      profileLink.style.textDecoration = "none";
+      profileLink.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 20c0-3.6 3.2-6 7.2-6s7.2 2.4 7.2 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      actions.prepend(profileLink);
+    }
+
     var button = document.createElement("button");
     button.id = "tgLogout";
     button.type = "button";

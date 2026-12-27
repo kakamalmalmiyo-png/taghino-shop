@@ -142,6 +142,65 @@ function byId(id) {
   return PRODUCTS.find((p) => String(p.id) === String(id));
 }
 
+async function getProfile(env, userKey) {
+  const saved = await readState(env, "profile:" + userKey, null);
+  return (
+    saved || {
+      fullName: "",
+      username: "",
+      phone: "",
+      addresses: [],
+      completed: false
+    }
+  );
+}
+
+async function sessionOf(request, env) {
+  const token = sessionToken(request);
+  if (!token) return null;
+  const raw = await env.SHOP_KV.get("session:" + token);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+const GEO = [
+  { name: "تهران", cities: ["تهران", "اسلامشهر", "شهریار", "ورامین", "رباطکریم", "پاکدشت", "قرچک", "پردیس", "دماوند", "فیروزکوه"] },
+  { name: "البرز", cities: ["کرج", "فردیس", "نظرآباد", "هشتگرد", "اشتهارد", "طالقان", "محمدشهر"] },
+  { name: "اصفهان", cities: ["اصفهان", "کاشان", "خمینیشهر", "نجفآباد", "شهرضا", "شاهینشهر", "گلپایگان", "اردستان"] },
+  { name: "خراسان رضوی", cities: ["مشهد", "نیشابور", "سبزوار", "تربت حیدریه", "قوچان", "کاشمر", "گناباد", "چناران"] },
+  { name: "فارس", cities: ["شیراز", "مرودشت", "کازرون", "جهرم", "فسا", "داراب", "آباده", "لار"] },
+  { name: "خوزستان", cities: ["اهواز", "آبادان", "خرمشهر", "دزفول", "اندیمشک", "بهبهان", "ماهشهر", "شوشتر"] },
+  { name: "آذربایجان شرقی", cities: ["تبریز", "مراغه", "مرند", "میانه", "اهر", "بناب", "سراب", "شبستر"] },
+  { name: "آذربایجان غربی", cities: ["ارومیه", "خوی", "میاندوآب", "مهاباد", "بوکان", "سلماس", "نقده", "پیرانشهر"] },
+  { name: "گیلان", cities: ["رشت", "بندر انزلی", "لاهیجان", "آستارا", "لنگرود", "تالش", "رودسر", "فومن"] },
+  { name: "مازندران", cities: ["ساری", "بابل", "آمل", "قائمشهر", "بهشهر", "چالوس", "نوشهر", "رامسر", "تنکابن"] },
+  { name: "کرمان", cities: ["کرمان", "رفسنجان", "سیرجان", "بم", "جیرفت", "بردسیر", "کهنوج"] },
+  { name: "کرمانشاه", cities: ["کرمانشاه", "اسلامآباد غرب", "هرسین", "سنقر", "پاوه", "کنگاور", "جوانرود"] },
+  { name: "گلستان", cities: ["گرگان", "گنبد کاووس", "علیآباد", "بندر ترکمن", "آققلا", "کردکوی", "مینودشت"] },
+  { name: "همدان", cities: ["همدان", "ملایر", "نهاوند", "تویسرکان", "اسدآباد", "بهار", "کبودراهنگ"] },
+  { name: "مرکزی", cities: ["اراک", "ساوه", "خمین", "محلات", "دلیجان", "شازند", "تفرش"] },
+  { name: "قم", cities: ["قم", "قنوات", "جعفریه", "دستجرد", "سلفچگان"] },
+  { name: "قزوین", cities: ["قزوین", "الوند", "تاکستان", "آبیک", "بوئینزهرا", "محمدیه"] },
+  { name: "یزد", cities: ["یزد", "میبد", "اردکان", "بافق", "مهریز", "ابرکوه", "تفت"] },
+  { name: "هرمزگان", cities: ["بندرعباس", "قشم", "میناب", "بندر لنگه", "کیش", "رودان", "پارسیان"] },
+  { name: "سیستان و بلوچستان", cities: ["زاهدان", "چابهار", "زابل", "ایرانشهر", "سراوان", "خاش", "کنارک"] },
+  { name: "کردستان", cities: ["سنندج", "سقز", "مریوان", "بانه", "قروه", "بیجار", "کامیاران"] },
+  { name: "لرستان", cities: ["خرمآباد", "بروجرد", "دورود", "الیگودرز", "کوهدشت", "نورآباد", "ازنا"] },
+  { name: "بوشهر", cities: ["بوشهر", "برازجان", "گناوه", "کنگان", "دیر", "خورموج", "جم"] },
+  { name: "اردبیل", cities: ["اردبیل", "پارسآباد", "خلخال", "مشکینشهر", "گرمی", "بیلهسوار", "نمین"] },
+  { name: "زنجان", cities: ["زنجان", "ابهر", "خرمدره", "قیدار", "هیدج", "صائینقلعه"] },
+  { name: "سمنان", cities: ["سمنان", "شاهرود", "گرمسار", "مهدیشهر", "دامغان", "میامی"] },
+  { name: "چهارمحال و بختیاری", cities: ["شهرکرد", "بروجن", "فارسان", "لردگان", "سامان", "اردل"] },
+  { name: "کهگیلویه و بویراحمد", cities: ["یاسوج", "دوگنبدان", "دهدشت", "سیسخت", "لیکک"] },
+  { name: "ایلام", cities: ["ایلام", "دهلران", "آبدانان", "ایوان", "مهران", "درهشهر"] },
+  { name: "خراسان شمالی", cities: ["بجنورد", "شیروان", "اسفراین", "آشخانه", "گرمه", "جاجرم"] },
+  { name: "خراسان جنوبی", cities: ["بیرجند", "قائن", "فردوس", "نهبندان", "بشرویه", "سربیشه"] }
+];
+
 /* ------------------------------------------------------------------ */
 /* Worker                                                              */
 /* ------------------------------------------------------------------ */
@@ -155,6 +214,12 @@ export default {
     /* ---------------- صفحهٔ ورود ---------------- */
 
     if (path === "/login.html" || path === "/login") {
+      return env.ASSETS.fetch(request);
+    }
+
+    if (path === "/profile.html" || path === "/profile") {
+      const session = await sessionOf(request, env);
+      if (!session) return Response.redirect(new URL("/login.html", url).toString(), 302);
       return env.ASSETS.fetch(request);
     }
 
@@ -327,7 +392,7 @@ export default {
 
       return new Response(null, {
         status: 302,
-        headers: { location: "/", "set-cookie": sessionCookie(token) }
+        headers: { location: "/profile.html", "set-cookie": sessionCookie(token) }
       });
     }
 
@@ -426,6 +491,109 @@ export default {
       const compare = await readState(env, "compare", []);
       const cart = await readState(env, "cart", []);
       return json({ favorites, compare, cartCount: cart.length, maxCompare: MAX_COMPARE });
+    }
+
+    /* ---------------- پروفایل ---------------- */
+
+    if (path === "/api/geo" && method === "GET") {
+      return json({ provinces: GEO });
+    }
+
+    if (path === "/api/username/check" && method === "GET") {
+      const username = String(url.searchParams.get("u") || "").trim();
+      if (!/^[A-Za-z0-9_]{4,24}$/.test(username)) {
+        return json({ ok: true, available: false, reason: "format" });
+      }
+      const taken = await env.SHOP_KV.get("username:" + username);
+      return json({ ok: true, available: !taken });
+    }
+
+    if (path === "/api/me/profile" && method === "GET") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const profile = await getProfile(env, session.userKey);
+      return json({ ok: true, profile });
+    }
+
+    if (path === "/api/me/profile" && method === "PUT") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const body = await request.json().catch(() => ({}));
+      const profile = await getProfile(env, session.userKey);
+
+      const fullName = String(body.fullName || "").trim();
+      const username = String(body.username || "").trim();
+      const phone = String(body.phone || "").trim();
+
+      if (username && !/^[A-Za-z0-9_]{4,24}$/.test(username)) {
+        return json({ ok: false, error: "نام کاربری باید ۴ تا ۲۴ نویسهٔ انگلیسی باشد." }, 400);
+      }
+
+      if (username && username !== profile.username) {
+        const taken = await env.SHOP_KV.get("username:" + username);
+        if (taken && taken !== session.userKey) {
+          return json({ ok: false, error: "این نام کاربری قبلاً انتخاب شده است." }, 409);
+        }
+        if (profile.username) await env.SHOP_KV.delete("username:" + profile.username);
+        await env.SHOP_KV.put("username:" + username, session.userKey);
+      }
+
+      if (fullName) profile.fullName = fullName;
+      if (username) profile.username = username;
+      if (phone) profile.phone = phone;
+      profile.completed = Boolean(
+        profile.fullName && profile.username && profile.phone && profile.addresses.length
+      );
+
+      await writeState(env, "profile:" + session.userKey, profile);
+      return json({ ok: true, profile });
+    }
+
+    if (path === "/api/me/addresses" && method === "POST") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const body = await request.json().catch(() => ({}));
+      const profile = await getProfile(env, session.userKey);
+
+      const address = {
+        id: randomId(8),
+        province: String(body.province || "").trim(),
+        city: String(body.city || "").trim(),
+        street: String(body.street || "").trim(),
+        plaque: String(body.plaque || "").trim(),
+        floor: String(body.floor || "").trim(),
+        postalCode: String(body.postalCode || "").trim()
+      };
+
+      if (!address.province || !address.city || !address.street || !address.plaque) {
+        return json({ ok: false, error: "استان، شهر، خیابان و پلاک الزامی است." }, 400);
+      }
+
+      profile.addresses.push(address);
+      profile.completed = Boolean(
+        profile.fullName && profile.username && profile.phone && profile.addresses.length
+      );
+
+      await writeState(env, "profile:" + session.userKey, profile);
+      return json({ ok: true, profile });
+    }
+
+    const addressMatch = path.match(/^\/api\/me\/addresses\/([^/]+)$/);
+    if (addressMatch && method === "DELETE") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const profile = await getProfile(env, session.userKey);
+      const id = decodeURIComponent(addressMatch[1]);
+      profile.addresses = profile.addresses.filter((a) => a.id !== id);
+      profile.completed = Boolean(
+        profile.fullName && profile.username && profile.phone && profile.addresses.length
+      );
+
+      await writeState(env, "profile:" + session.userKey, profile);
+      return json({ ok: true, profile });
     }
 
     /* ---------------- علاقه‌مندی ---------------- */

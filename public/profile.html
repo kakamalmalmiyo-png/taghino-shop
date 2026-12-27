@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080a0d" />
+    <title>حساب کاربری — طاقینو</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/profile.css" />
+  </head>
+  <body>
+    <header class="pf-top">
+      <a class="pf-back" href="/">→ فروشگاه</a>
+      <span class="pf-title">حساب کاربری</span>
+      <button class="pf-logout" id="logoutBtn" type="button" title="خروج">خروج</button>
+    </header>
+
+    <main class="pf-main">
+      <section class="pf-hero">
+        <div class="avatar-wrap">
+          <div class="bubble" id="bubble" hidden>پروفایلت رو تکمیل کن</div>
+
+          <svg class="avatar" id="avatar" viewBox="0 0 200 200" aria-hidden="true">
+            <rect x="10" y="10" width="180" height="180" rx="34" fill="#4aa3e8" />
+            <path d="M34 54V40a6 6 0 0 1 6-6h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+            <path d="M166 54V40a6 6 0 0 0-6-6h-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+            <path d="M34 146v14a6 6 0 0 0 6 6h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+
+            <path d="M100 98c-26 0-46 16-46 40v18h92v-18c0-24-20-40-46-40z" fill="#f2c94c" />
+            <path d="M88 98l12 12 12-12" fill="#fff" />
+            <circle cx="100" cy="128" r="3" fill="#fff" />
+            <circle cx="100" cy="142" r="3" fill="#fff" />
+
+            <circle cx="100" cy="70" r="26" fill="#f0c9a8" />
+            <path d="M74 68c0-16 12-26 26-26s26 10 26 26c0 4-2 6-4 4-4-6-12-9-22-9s-18 3-22 9c-2 2-4 0-4-4z" fill="#3f3f46" />
+
+            <g class="arm">
+              <path d="M136 118c12 3 20 12 22 22" fill="none" stroke="#f2c94c" stroke-width="15" stroke-linecap="round" />
+              <circle cx="160" cy="142" r="9" fill="#f0c9a8" />
+            </g>
+
+            <g transform="rotate(-16 150 162)">
+              <rect x="116" y="146" width="66" height="40" rx="9" fill="#7ed957" />
+              <circle cx="170" cy="156" r="5" fill="#fff" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="pf-hero-text">
+          <h1 id="heroTitle">حساب کاربری</h1>
+          <p id="heroSub">برای تکمیل خرید، پروفایلت را کامل کن.</p>
+          <div class="pf-progress"><span id="progressBar"></span></div>
+        </div>
+      </section>
+
+      <section class="pf-card">
+        <h2>اطلاعات شخصی</h2>
+
+        <label class="pf-field">
+          <span>نام نمایشی</span>
+          <input id="fullName" type="text" placeholder="مثلاً محسن رضوی" />
+        </label>
+
+        <label class="pf-field">
+          <span>نام کاربری (انگلیسی)</span>
+          <div class="pf-username">
+            <input id="username" type="text" dir="ltr" placeholder="mohsen_rz" autocomplete="off" />
+            <span class="pf-mark" id="usernameMark"></span>
+          </div>
+          <small class="pf-hint" id="usernameHint">۴ تا ۲۴ نویسهٔ انگلیسی، عدد یا زیرخط</small>
+        </label>
+
+        <label class="pf-field">
+          <span>شماره تماس (موبایل یا ثابت)</span>
+          <input id="phone" type="tel" dir="ltr" placeholder="09123456789" />
+        </label>
+
+        <button class="pf-save" id="saveProfile" type="button">ذخیرهٔ اطلاعات</button>
+      </section>
+
+      <section class="pf-card">
+        <div class="pf-card-head">
+          <h2>آدرس‌ها</h2>
+          <button class="pf-add" id="addAddressBtn" type="button">+ آدرس جدید</button>
+        </div>
+
+        <div id="addressList" class="pf-addresses"></div>
+
+        <form class="pf-address-form" id="addressForm" hidden>
+          <label class="pf-field">
+            <span>استان</span>
+            <input id="province" list="provinceList" placeholder="جستجو کنید…" autocomplete="off" />
+            <datalist id="provinceList"></datalist>
+          </label>
+
+          <label class="pf-field">
+            <span>شهر</span>
+            <input id="city" list="cityList" placeholder="جستجو کنید…" autocomplete="off" />
+            <datalist id="cityList"></datalist>
+          </label>
+
+          <label class="pf-field">
+            <span>خیابان</span>
+            <input id="street" placeholder="نام خیابان" />
+          </label>
+
+          <div class="pf-row">
+            <label class="pf-field">
+              <span>پلاک</span>
+              <input id="plaque" inputmode="numeric" />
+            </label>
+            <label class="pf-field">
+              <span>طبقه / واحد</span>
+              <input id="floor" />
+            </label>
+          </div>
+
+          <label class="pf-field">
+            <span>کد پستی</span>
+            <input id="postalCode" inputmode="numeric" maxlength="10" dir="ltr" />
+          </label>
+
+          <p class="pf-error" id="addressError" hidden></p>
+
+          <div class="pf-row">
+            <button class="pf-save" type="submit">ثبت آدرس</button>
+            <button class="pf-cancel" id="cancelAddress" type="button">انصراف</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div class="pf-toast" id="toast" hidden></div>
+
+    <script src="/profile.js"></script>
+  </body>
+</html>

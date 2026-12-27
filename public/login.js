@@ -112,7 +112,7 @@
 
       if (result.token) localStorage.setItem("taghino.session", result.token);
       localStorage.setItem("taghino.bio", "1");
-      location.replace("/");
+      location.replace("/profile.html");
     } catch (error) {
       formError.textContent = error.message;
       formError.hidden = false;
@@ -160,7 +160,7 @@
         }
       });
       if (!assertion) throw new Error("تأیید نشد.");
-      location.replace("/");
+      location.replace("/profile.html");
     } catch (error) {
       toast("ورود با اثر انگشت انجام نشد. با رمز عبور وارد شوید.");
       openSheet("login");
@@ -255,7 +255,7 @@
       if (!response.ok || !result.ok) throw new Error(result.error || "کد تأیید نشد.");
 
       if (result.token) localStorage.setItem("taghino.session", result.token);
-      location.replace("/");
+      location.replace("/profile.html");
     } catch (error) {
       emailError.textContent = error.message;
       emailError.hidden = false;
