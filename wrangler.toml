@@ -14,3 +14,5 @@ run_worker_first = true
 [[kv_namespaces]]
 binding = "SHOP_KV"
 id = "3f6341696e5b4b59a8ee66d5858a20f7"
+[vars]
+GOOGLE_CLIENT_ID = "996148847597-ftdk0rpvjkvvolrmqprmto6srpdg5tj8.apps.googleusercontent.com"
