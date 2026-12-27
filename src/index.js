@@ -228,6 +228,97 @@ export default {
       );
     }
 
+    /* ورود با گوگل — شروع */
+    if (path === "/api/auth/google" && method === "GET") {
+      const clientId = env.GOOGLE_CLIENT_ID;
+      if (!clientId) {
+        return json({ ok: false, error: "ورود با گوگل هنوز پیکربندی نشده است." }, 500);
+      }
+
+      const redirectUri = new URL("/api/auth/google/callback", url).toString();
+      const state = randomId(16);
+      const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      authUrl.searchParams.set("client_id", clientId);
+      authUrl.searchParams.set("redirect_uri", redirectUri);
+      authUrl.searchParams.set("response_type", "code");
+      authUrl.searchParams.set("scope", "openid email profile");
+      authUrl.searchParams.set("state", state);
+      authUrl.searchParams.set("prompt", "select_account");
+
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: authUrl.toString(),
+          "set-cookie": `taghino_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`
+        }
+      });
+    }
+
+    /* ورود با گوگل — بازگشت */
+    if (path === "/api/auth/google/callback" && method === "GET") {
+      const clientId = env.GOOGLE_CLIENT_ID;
+      const clientSecret = env.GOOGLE_CLIENT_SECRET;
+      const failUrl = new URL("/login.html?error=google", url).toString();
+
+      if (!clientId || !clientSecret) return Response.redirect(failUrl, 302);
+
+      const code = url.searchParams.get("code") || "";
+      const state = url.searchParams.get("state") || "";
+      const savedState = getCookie(request, "taghino_oauth_state");
+
+      if (!code || !state || state !== savedState) return Response.redirect(failUrl, 302);
+
+      const redirectUri = new URL("/api/auth/google/callback", url).toString();
+
+      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: "authorization_code"
+        })
+      });
+
+      if (!tokenResponse.ok) return Response.redirect(failUrl, 302);
+      const tokens = await tokenResponse.json();
+
+      const infoResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { authorization: "Bearer " + tokens.access_token }
+      });
+
+      if (!infoResponse.ok) return Response.redirect(failUrl, 302);
+      const info = await infoResponse.json();
+
+      const email = String(info.email || "").toLowerCase();
+      if (!email) return Response.redirect(failUrl, 302);
+
+      let userRaw = await env.SHOP_KV.get("emailuser:" + email);
+      let user;
+      if (userRaw) {
+        user = JSON.parse(userRaw);
+      } else {
+        user = {
+          id: randomId(12),
+          email,
+          mobile: "",
+          fullName: info.name || email.split("@")[0],
+          provider: "google",
+          createdAt: new Date().toISOString()
+        };
+        await env.SHOP_KV.put("emailuser:" + email, JSON.stringify(user));
+      }
+
+      const token = await createSession(env, user, "emailuser:" + email);
+
+      return new Response(null, {
+        status: 302,
+        headers: { location: "/", "set-cookie": sessionCookie(token) }
+      });
+    }
+
     /* ورود با ایمیل — درخواست کد */
     if (path === "/api/auth/email/request" && method === "POST") {
       const body = await request.json().catch(() => ({}));

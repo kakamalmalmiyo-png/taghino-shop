@@ -22,6 +22,12 @@
   var toastTimer = null;
   var settings = { phone: "09991919969", bale: "https://web.bale.ai/@ADAM313" };
 
+  if (location.search.indexOf("error=google") !== -1) {
+    setTimeout(function () {
+      toast("ورود با گوگل انجام نشد. دوباره تلاش کنید.");
+    }, 300);
+  }
+
   function toast(text) {
     toastBox.textContent = text;
     toastBox.hidden = false;
@@ -276,7 +282,7 @@
       }
 
       if (kind === "google") {
-        openEmail();
+        location.href = "/api/auth/google";
       }
     });
   }
