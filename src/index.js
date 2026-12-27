@@ -73,22 +73,37 @@ async function currentUser(request, env) {
   if (!raw) return null;
   try {
     const session = JSON.parse(raw);
-    const userRaw = await env.SHOP_KV.get("user:" + session.mobile);
+    const userRaw = await env.SHOP_KV.get(session.userKey);
     if (!userRaw) return null;
     const user = JSON.parse(userRaw);
-    return { id: user.id, mobile: user.mobile, fullName: user.fullName };
+    return {
+      id: user.id,
+      mobile: user.mobile || "",
+      email: user.email || "",
+      fullName: user.fullName || ""
+    };
   } catch {
     return null;
   }
 }
 
-async function createSession(env, user) {
+async function createSession(env, user, userKey) {
   const token = randomId(24);
   await env.SHOP_KV.put(
     "session:" + token,
-    JSON.stringify({ userId: user.id, mobile: user.mobile, createdAt: Date.now() })
+    JSON.stringify({ userKey, userId: user.id, createdAt: Date.now() })
   );
   return token;
+}
+
+const DEFAULT_SETTINGS = {
+  phone: "09991919969",
+  bale: "https://web.bale.ai/@ADAM313"
+};
+
+async function getSettings(env) {
+  const saved = await readState(env, "settings", null);
+  return { ...DEFAULT_SETTINGS, ...(saved || {}) };
 }
 
 function sessionCookie(token) {
@@ -184,7 +199,7 @@ export default {
       };
       await env.SHOP_KV.put("user:" + mobile, JSON.stringify(user));
 
-      const token = await createSession(env, user);
+      const token = await createSession(env, user, "user:" + mobile);
       return json(
         { ok: true, token, user: { id: user.id, mobile, fullName } },
         200,
@@ -205,12 +220,71 @@ export default {
       const hash = await hashPassword(password, user.salt);
       if (hash !== user.hash) return json({ ok: false, error: "رمز عبور اشتباه است." }, 401);
 
-      const token = await createSession(env, user);
+      const token = await createSession(env, user, "user:" + mobile);
       return json(
         { ok: true, token, user: { id: user.id, mobile: user.mobile, fullName: user.fullName } },
         200,
         { "set-cookie": sessionCookie(token) }
       );
+    }
+
+    /* ورود با ایمیل — درخواست کد */
+    if (path === "/api/auth/email/request" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const email = String(body.email || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        return json({ ok: false, error: "آدرس ایمیل معتبر نیست." }, 400);
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      await env.SHOP_KV.put(
+        "emailcode:" + email,
+        JSON.stringify({ code, expires: Date.now() + 10 * 60 * 1000 }),
+        { expirationTtl: 600 }
+      );
+      return json({ ok: true, devCode: code });
+    }
+
+    /* ورود با ایمیل — تأیید کد */
+    if (path === "/api/auth/email/verify" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const email = String(body.email || "").trim().toLowerCase();
+      const code = String(body.code || "").trim();
+
+      const raw = await env.SHOP_KV.get("emailcode:" + email);
+      if (!raw) return json({ ok: false, error: "کد منقضی شده است. دوباره درخواست کنید." }, 400);
+
+      const record = JSON.parse(raw);
+      if (record.code !== code) return json({ ok: false, error: "کد وارد شده درست نیست." }, 401);
+
+      await env.SHOP_KV.delete("emailcode:" + email);
+
+      let userRaw = await env.SHOP_KV.get("emailuser:" + email);
+      let user;
+      if (userRaw) {
+        user = JSON.parse(userRaw);
+      } else {
+        user = {
+          id: randomId(12),
+          email,
+          mobile: "",
+          fullName: email.split("@")[0],
+          provider: "email",
+          createdAt: new Date().toISOString()
+        };
+        await env.SHOP_KV.put("emailuser:" + email, JSON.stringify(user));
+      }
+
+      const token = await createSession(env, user, "emailuser:" + email);
+      return json(
+        { ok: true, token, user: { id: user.id, email: user.email, fullName: user.fullName } },
+        200,
+        { "set-cookie": sessionCookie(token) }
+      );
+    }
+
+    /* تنظیمات ورود */
+    if (path === "/api/settings" && method === "GET") {
+      return json({ settings: await getSettings(env) });
     }
 
     /* نشست */

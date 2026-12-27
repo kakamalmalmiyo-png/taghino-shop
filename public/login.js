@@ -8,10 +8,19 @@
   var submitBtn = document.getElementById("submitBtn");
   var switchMode = document.getElementById("switchMode");
   var formError = document.getElementById("formError");
-  var toastBox = document.getElementById("toast");
 
+  var emailSheet = document.getElementById("emailSheet");
+  var emailForm = document.getElementById("emailForm");
+  var codeField = document.getElementById("codeField");
+  var emailNote = document.getElementById("emailNote");
+  var emailError = document.getElementById("emailError");
+  var emailSend = document.getElementById("emailSend");
+  var emailVerify = document.getElementById("emailVerify");
+
+  var toastBox = document.getElementById("toast");
   var mode = "login";
   var toastTimer = null;
+  var settings = { phone: "09991919969", bale: "https://web.bale.ai/@ADAM313" };
 
   function toast(text) {
     toastBox.textContent = text;
@@ -21,6 +30,21 @@
       toastBox.hidden = true;
     }, 2800);
   }
+
+  /* ---------------- تنظیمات ---------------- */
+
+  fetch("/api/settings")
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data && data.settings) settings = data.settings;
+    })
+    .catch(function () {
+      /* پیش‌فرض‌ها می‌مانند */
+    });
+
+  /* ---------------- فرم ورود / ثبت‌نام ---------------- */
 
   function openSheet(nextMode) {
     mode = nextMode || "login";
@@ -55,8 +79,6 @@
     openSheet(mode === "login" ? "register" : "login");
   });
 
-  /* ---------------- ورود / ثبت‌نام ---------------- */
-
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     formError.hidden = true;
@@ -80,9 +102,7 @@
         return {};
       });
 
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || "عملیات ناموفق بود.");
-      }
+      if (!response.ok || !result.ok) throw new Error(result.error || "عملیات ناموفق بود.");
 
       if (result.token) localStorage.setItem("taghino.session", result.token);
       localStorage.setItem("taghino.bio", "1");
@@ -133,7 +153,6 @@
           allowCredentials: []
         }
       });
-
       if (!assertion) throw new Error("تأیید نشد.");
       location.replace("/");
     } catch (error) {
@@ -142,17 +161,123 @@
     }
   });
 
-  /* ---------------- شبکه‌های اجتماعی ---------------- */
+  /* ---------------- ورود با جیمیل ---------------- */
+
+  function openEmail() {
+    emailError.hidden = true;
+    emailNote.hidden = true;
+    codeField.hidden = true;
+    emailVerify.hidden = true;
+    emailSend.hidden = false;
+    emailSheet.hidden = false;
+  }
+
+  function closeEmail() {
+    emailSheet.hidden = true;
+  }
+
+  document.getElementById("emailClose").addEventListener("click", closeEmail);
+
+  emailSheet.addEventListener("click", function (event) {
+    if (event.target === emailSheet) closeEmail();
+  });
+
+  emailSend.addEventListener("click", async function () {
+    emailError.hidden = true;
+    var email = String(new FormData(emailForm).get("email") || "").trim();
+
+    if (!email) {
+      emailError.textContent = "آدرس جیمیل را وارد کنید.";
+      emailError.hidden = false;
+      return;
+    }
+
+    emailSend.disabled = true;
+
+    try {
+      var response = await fetch("/api/auth/email/request", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email })
+      });
+      var result = await response.json().catch(function () {
+        return {};
+      });
+
+      if (!response.ok || !result.ok) throw new Error(result.error || "ارسال کد ناموفق بود.");
+
+      codeField.hidden = false;
+      emailVerify.hidden = false;
+      emailSend.hidden = true;
+
+      if (result.devCode) {
+        emailNote.textContent = "کد تأیید: " + result.devCode;
+        emailNote.hidden = false;
+      }
+    } catch (error) {
+      emailError.textContent = error.message;
+      emailError.hidden = false;
+    } finally {
+      emailSend.disabled = false;
+    }
+  });
+
+  emailVerify.addEventListener("click", async function () {
+    emailError.hidden = true;
+    var data = new FormData(emailForm);
+    var email = String(data.get("email") || "").trim();
+    var code = String(data.get("code") || "").trim();
+
+    if (!code) {
+      emailError.textContent = "کد تأیید را وارد کنید.";
+      emailError.hidden = false;
+      return;
+    }
+
+    emailVerify.disabled = true;
+
+    try {
+      var response = await fetch("/api/auth/email/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email, code: code })
+      });
+      var result = await response.json().catch(function () {
+        return {};
+      });
+
+      if (!response.ok || !result.ok) throw new Error(result.error || "کد تأیید نشد.");
+
+      if (result.token) localStorage.setItem("taghino.session", result.token);
+      location.replace("/");
+    } catch (error) {
+      emailError.textContent = error.message;
+      emailError.hidden = false;
+    } finally {
+      emailVerify.disabled = false;
+    }
+  });
+
+  /* ---------------- سه آیکون پایین ---------------- */
 
   var socials = document.querySelectorAll(".social");
   for (var i = 0; i < socials.length; i++) {
     socials[i].addEventListener("click", function (event) {
       var kind = event.currentTarget.getAttribute("data-social");
+
       if (kind === "phone") {
-        openSheet("login");
+        location.href = "tel:" + settings.phone;
         return;
       }
-      toast("ورود با " + (kind === "google" ? "گوگل" : "تلگرام") + " به‌زودی فعال می‌شود.");
+
+      if (kind === "bale") {
+        window.open(settings.bale, "_blank", "noopener");
+        return;
+      }
+
+      if (kind === "google") {
+        openEmail();
+      }
     });
   }
 })();
