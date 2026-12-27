@@ -430,3 +430,4 @@ body {
     height: 52px;
   }
 }
+.sheet[hidden],.field[hidden]{display:none!important}
