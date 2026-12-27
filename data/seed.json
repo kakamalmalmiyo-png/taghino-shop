@@ -1,0 +1,150 @@
+[
+  {
+    "id": "tg-sample-harir",
+    "code": "TG-HAR-002",
+    "name": "حریر شاین",
+    "product_type": "حریر",
+    "width": "150",
+    "material": "حریر پلی‌استر",
+    "country": "ترکیه",
+    "description": "حریر سبک و لطیف با سطح براق.",
+    "roll_price": 2150000,
+    "meter_price": 49000,
+    "roll_stock": 3,
+    "meter_stock": 90,
+    "colors": [
+      { "name": "آبی آسمانی", "code": "#9CCCE8" },
+      { "name": "سفید", "code": "#F3F0E7" },
+      { "name": "صورتی", "code": "#E8A6B8" }
+    ]
+  },
+  {
+    "id": "tg-sample-satin",
+    "code": "TG-SAT-005",
+    "name": "ساتن براق",
+    "product_type": "ساتن",
+    "width": "150",
+    "material": "ساتن",
+    "country": "چین",
+    "description": "ساتن براق با سطح صاف و لطیف.",
+    "roll_price": 3100000,
+    "meter_price": 69000,
+    "roll_stock": 2,
+    "meter_stock": 140,
+    "colors": [
+      { "name": "طلایی", "code": "#C9A34B" },
+      { "name": "مشکی", "code": "#181818" }
+    ]
+  },
+  {
+    "id": "tg-sample-suede",
+    "code": "TG-SUE-007",
+    "name": "سوئیت ترک",
+    "product_type": "سوئیت",
+    "width": "150",
+    "material": "سوئیت",
+    "country": "ترکیه",
+    "description": "پارچه سوئیت لطیف با سطح مات.",
+    "campaign_ends_at": "2027-01-02T18:30:00Z",
+    "roll_price": 4450000,
+    "meter_price": 99000,
+    "roll_stock": 2,
+    "meter_stock": 110,
+    "colors": [
+      { "name": "شتری", "code": "#B88A5B" },
+      { "name": "نسکافه‌ای", "code": "#8B654C" }
+    ]
+  },
+  {
+    "id": "tg-sample-velvet",
+    "code": "TG-VEL-004",
+    "name": "مخمل کبریتی",
+    "product_type": "مخمل",
+    "width": "145",
+    "material": "مخمل پلی‌استر",
+    "country": "چین",
+    "description": "مخمل کبریتی با بافت برجسته و نرم.",
+    "campaign_ends_at": "2027-01-05T20:00:00Z",
+    "roll_price": 4950000,
+    "meter_price": 112000,
+    "roll_stock": 2,
+    "meter_stock": 100,
+    "colors": [
+      { "name": "زرشکی", "code": "#762B45" },
+      { "name": "کرم", "code": "#D9C6A0" }
+    ]
+  },
+  {
+    "id": "tg-sample-micro",
+    "code": "TG-MIC-003",
+    "name": "میکرو ساده",
+    "product_type": "میکرو",
+    "width": "150",
+    "material": "میکروفایبر",
+    "country": "ایران",
+    "description": "پارچه میکرو ساده، مناسب استفاده روزمره.",
+    "roll_price": 3850000,
+    "meter_price": 86000,
+    "roll_stock": 2,
+    "meter_stock": 120,
+    "colors": [
+      { "name": "ذغالی", "code": "#454545" },
+      { "name": "سبز یشمی", "code": "#176B5B" }
+    ]
+  },
+  {
+    "id": "tg-sample-mantoui",
+    "code": "TG-MAN-008",
+    "name": "پارچه مانتویی الیزه",
+    "product_type": "مانتویی",
+    "width": "150",
+    "material": "ترکیبی",
+    "country": "ایران",
+    "description": "پارچه مانتویی خوش‌فرم با تراکم مناسب.",
+    "roll_price": 4700000,
+    "meter_price": 105000,
+    "roll_stock": 2,
+    "meter_stock": 130,
+    "colors": [
+      { "name": "طوسی روشن", "code": "#B8B8B8" },
+      { "name": "کرم روشن", "code": "#E5D8C0" }
+    ]
+  },
+  {
+    "id": "tg-sample-jacquard",
+    "code": "TG-JAQ-006",
+    "name": "ژاکارد گل‌دار",
+    "product_type": "ژاکارد",
+    "width": "150",
+    "material": "ژاکارد",
+    "country": "ترکیه",
+    "description": "ژاکارد طرح‌دار با نقش برجسته.",
+    "campaign_ends_at": "2026-12-31T23:59:00Z",
+    "roll_price": 5600000,
+    "meter_price": 128000,
+    "roll_stock": 2,
+    "meter_stock": 80,
+    "colors": [
+      { "name": "سبز تیره", "code": "#244C3B" },
+      { "name": "طوسی", "code": "#9A9A9A" }
+    ]
+  },
+  {
+    "id": "tg-sample-crp",
+    "code": "TG-CRP-001",
+    "name": "کرپ مازراتی ساده",
+    "product_type": "کرپ",
+    "width": "150",
+    "material": "پلی‌استر",
+    "country": "ایران",
+    "description": "پارچه کرپ مازراتی با ریزش مناسب لباس و چادر.",
+    "roll_price": 3400000,
+    "meter_price": 79000,
+    "roll_stock": 2,
+    "meter_stock": 160,
+    "colors": [
+      { "name": "سورمه‌ای", "code": "#17264A" },
+      { "name": "مشکی", "code": "#202020" }
+    ]
+  }
+]

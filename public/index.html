@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <title>طاقینو — کلون فروشگاه پارچه</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#080a0d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="طاقینو" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="topbar">
+      <a class="brand" href="#/">
+        <span class="logo-mark">ط</span>
+        <div class="brand-text">
+          <span class="logo">طاقینو</span>
+          <span class="tag">کلون محلی</span>
+        </div>
+      </a>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-view="products" role="tab">محصولات</button>
+        <button class="tab" data-view="favorites" role="tab">
+          علاقه‌مندی‌ها <span class="badge" id="favBadge">0</span>
+        </button>
+        <button class="tab" data-view="compare" role="tab">
+          مقایسه <span class="badge" id="cmpBadge">0</span>
+        </button>
+        <button class="tab" data-view="cart" role="tab">
+          سبد خرید <span class="badge" id="cartBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <a class="theme-toggle" href="#/admin" title="تنظیمات جشنواره" aria-label="تنظیمات">
+          ⚙
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغییر تم">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-products" class="view is-active">
+        <div id="festivalBanner"></div>
+
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="pill" id="heroPill">در حال بارگذاری…</span>
+            <h1>پارچه را ببین، <span class="grad">مقایسه کن</span>، نگه دار.</h1>
+            <p>
+              روی کارت هر پارچه بزنید تا صفحهٔ محصول باز شود، رنگ و متراژ را انتخاب کنید و
+              به سبد خرید اضافه کنید.
+            </p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <b id="statProducts">0</b>
+              <span>محصول</span>
+            </div>
+            <div class="stat">
+              <b id="statFavorites">0</b>
+              <span>علاقه‌مندی</span>
+            </div>
+            <div class="stat">
+              <b id="statCart">0</b>
+              <span>در سبد</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" id="productGrid"></div>
+      </section>
+
+      <section id="view-product" class="view">
+        <div id="productDetail"></div>
+      </section>
+
+      <section id="view-list" class="view">
+        <div id="listWrap"></div>
+      </section>
+
+      <section id="view-admin" class="view">
+        <div id="adminWrap"></div>
+      </section>
+
+      <section id="view-favorites" class="view">
+        <div class="section-head">
+          <h2>علاقه‌مندی‌ها</h2>
+          <p class="hint">روی سرور ذخیره می‌شوند و بعد از بستن مرورگر هم باقی می‌مانند.</p>
+        </div>
+        <div class="grid" id="favoriteGrid"></div>
+        <p class="empty" id="favoriteEmpty" hidden>
+          هنوز محصولی را به علاقه‌مندی‌ها اضافه نکرده‌اید.
+        </p>
+      </section>
+
+      <section id="view-compare" class="view">
+        <div class="section-head row">
+          <div>
+            <h2>مقایسه</h2>
+            <p class="hint">ردیف‌هایی که مقدارشان متفاوت است با رنگ کهربایی مشخص شده‌اند.</p>
+          </div>
+          <button class="btn ghost" id="clearCompare" hidden>پاک کردن لیست</button>
+        </div>
+        <div class="table-wrap" id="compareWrap"></div>
+        <p class="empty" id="compareEmpty" hidden>لیست مقایسه خالی است.</p>
+      </section>
+
+      <section id="view-cart" class="view">
+        <div class="section-head row">
+          <div>
+            <h2>سبد خرید</h2>
+            <p class="hint">سبد روی سرور ذخیره می‌شود (هم‌شکل با API واقعی taghino-api).</p>
+          </div>
+          <button class="btn ghost" id="clearCart" hidden>خالی کردن سبد</button>
+        </div>
+        <div id="cartWrap"></div>
+        <p class="empty" id="cartEmpty" hidden>
+          سبد خرید خالی است. از صفحهٔ محصول، پارچه را اضافه کنید.
+        </p>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

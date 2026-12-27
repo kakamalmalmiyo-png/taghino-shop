@@ -1,0 +1,30 @@
+{
+  "name": "طاقینو — فروشگاه پارچه",
+  "short_name": "طاقینو",
+  "description": "فروشگاه پارچه با علاقه‌مندی، مقایسه، سبد خرید و جشنواره",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#080a0d",
+  "theme_color": "#080a0d",
+  "lang": "fa",
+  "dir": "rtl",
+  "categories": ["shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,2304 @@
+/* ------------------------------------------------------------------ */
+/* تم                                                                 */
+/* ------------------------------------------------------------------ */
+
+:root,
+[data-theme="dark"] {
+  /* عرض ثابت برنامه: روی دسکتاپ، موبایل، PWA و APK یکسان است */
+  --app-width: 480px;
+  --bg: #080a0d;
+  --bg-2: #0d1117;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.075);
+  --solid: #11161e;
+  --ink: #eef2f7;
+  --muted: #8d97a8;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #2fd4a7;
+  --accent-2: #7c9cff;
+  --accent-ink: #04231b;
+  --gold: #f5c451;
+  --diff: rgba(245, 196, 81, 0.13);
+  --danger: #ff6b6b;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  --glow: 0 0 0 1px rgba(47, 212, 167, 0.35), 0 20px 50px -22px rgba(47, 212, 167, 0.5);
+  --radius: 18px;
+}
+
+[data-theme="light"] {
+  --bg: #f5f3ef;
+  --bg-2: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fbfaf7;
+  --solid: #ffffff;
+  --ink: #12161c;
+  --muted: #6b7280;
+  --line: rgba(18, 22, 28, 0.09);
+  --line-strong: rgba(18, 22, 28, 0.16);
+  --accent: #0e9f7c;
+  --accent-2: #4f6ef7;
+  --accent-ink: #ffffff;
+  --gold: #b8860b;
+  --diff: rgba(245, 196, 81, 0.28);
+  --danger: #c0392b;
+  --shadow: 0 18px 40px -24px rgba(18, 22, 28, 0.35);
+  --glow: 0 0 0 1px rgba(14, 159, 124, 0.35), 0 20px 45px -24px rgba(14, 159, 124, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(124, 156, 255, 0.16), transparent 60%),
+    radial-gradient(900px 520px at 10% 0%, rgba(47, 212, 167, 0.14), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* حباب‌های نورانی پس‌زمینه */
+.orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orbs i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  animation: float 18s ease-in-out infinite;
+}
+
+.orbs i:nth-child(1) {
+  width: 380px;
+  height: 380px;
+  top: -120px;
+  inset-inline-end: -80px;
+  background: radial-gradient(circle, rgba(47, 212, 167, 0.55), transparent 70%);
+}
+
+.orbs i:nth-child(2) {
+  width: 320px;
+  height: 320px;
+  top: 40%;
+  inset-inline-start: -120px;
+  background: radial-gradient(circle, rgba(124, 156, 255, 0.5), transparent 70%);
+  animation-delay: -6s;
+}
+
+.orbs i:nth-child(3) {
+  width: 260px;
+  height: 260px;
+  bottom: -100px;
+  inset-inline-end: 30%;
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.35), transparent 70%);
+  animation-delay: -12s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -28px, 0) scale(1.08);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* هدر                                                                */
+/* ------------------------------------------------------------------ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--app-width);
+  margin-inline: auto;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px -12px var(--accent);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.logo {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tag {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tabs {
+  order: 3;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.tab:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.tab.is-active {
+  color: var(--accent-ink);
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px var(--accent);
+}
+
+.badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tab.is-active .badge {
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--accent-ink);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(-12deg) scale(1.06);
+  border-color: var(--line-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* چیدمان                                                              */
+/* ------------------------------------------------------------------ */
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: var(--app-width);
+  margin: 0 auto;
+  padding: 18px 14px 60px;
+}
+
+.view {
+  display: none;
+}
+
+.view.is-active {
+  display: block;
+  animation: fade 0.35s ease both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 26px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    linear-gradient(140deg, var(--surface), transparent 70%),
+    var(--solid);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -40%;
+  top: -60%;
+  width: 70%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.4vw, 38px);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.grad {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2) 60%, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  padding: 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stat span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.section-head {
+  margin-bottom: 18px;
+}
+
+.section-head.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.section-head h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* فشرده‌سازی کارت‌ها برای چیدمان دو ستونه */
+.grid .card {
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+}
+
+.grid .fabric {
+  height: 88px;
+  border-radius: 10px;
+}
+
+.grid .fabric-type {
+  bottom: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.grid .card h3 {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.grid .code {
+  font-size: 9.5px;
+}
+
+.grid .meta {
+  gap: 4px;
+}
+
+.grid .chip {
+  padding: 1px 7px;
+  font-size: 10px;
+}
+
+.grid .swatches {
+  gap: 5px;
+}
+
+.grid .swatch {
+  font-size: 10px;
+}
+
+.grid .dot {
+  width: 11px;
+  height: 11px;
+}
+
+.grid .prices {
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 10px;
+}
+
+.grid .prices b {
+  font-size: 11.5px;
+}
+
+.grid .price-line .old {
+  font-size: 9.5px;
+}
+
+.grid .actions {
+  gap: 5px;
+}
+
+.grid .actions .btn {
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.grid .actions .btn-icon {
+  font-size: 13px;
+}
+
+.grid .festival-badge {
+  top: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 8px;
+  font-size: 9.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* کارت محصول                                                          */
+/* ------------------------------------------------------------------ */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(170deg, var(--surface), transparent 65%), var(--solid);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.3, 1), border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: var(--line-strong);
+  box-shadow: var(--glow);
+}
+
+/* پیش‌نمایش پارچه: گرادیان ساخته‌شده از رنگ‌های واقعی محصول */
+.fabric {
+  position: relative;
+  height: 116px;
+  border-radius: 13px;
+  overflow: hidden;
+  background-image: var(--fabric, linear-gradient(135deg, #2a2f38, #4a515e));
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.fabric::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.16) 0 1px,
+      transparent 1px 5px
+    ),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 5px);
+  mix-blend-mode: overlay;
+}
+
+.fabric::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  inset-inline-start: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: skewX(-18deg);
+  transition: inset-inline-start 0.65s ease;
+}
+
+.card:hover .fabric::after {
+  inset-inline-start: 115%;
+}
+
+.fabric-type {
+  position: absolute;
+  bottom: 8px;
+  inset-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.code {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  direction: ltr;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* چیپ قابل کلیک (عرض / جنس / کشور) */
+.chip.is-link {
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--muted);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease,
+    transform 0.16s ease;
+}
+
+.chip.is-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+.chip.is-link:active {
+  transform: translateY(0);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+}
+
+.prices {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.prices b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.btn.is-on {
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: 0 12px 26px -16px var(--accent);
+  animation: pop 0.32s ease;
+}
+
+/* روی هاور، دکمه‌های رنگی نباید پس‌زمینهٔ خاکستری بگیرند (متن ناخوانا می‌شد) */
+.btn.primary:hover:not(:disabled),
+.btn.is-on:hover:not(:disabled),
+.btn.primary:focus-visible,
+.btn.is-on:focus-visible {
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.btn.ghost {
+  flex: 0 0 auto;
+  padding: 7px 15px;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ */
+/* جدول مقایسه                                                         */
+/* ------------------------------------------------------------------ */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--solid);
+  box-shadow: var(--shadow);
+}
+
+table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+
+th,
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+tbody th {
+  width: 158px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: var(--surface);
+}
+
+td.is-diff {
+  background: var(--diff);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.remove {
+  display: block;
+  margin-top: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.remove:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.empty {
+  padding: 34px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* ------------------------------------------------------------------ */
+/* توست                                                               */
+/* ------------------------------------------------------------------ */
+
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 26px;
+  z-index: 50;
+  width: max-content;
+  max-width: 90vw;
+  margin: 0 auto;
+  padding: 11px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--solid) 88%, transparent);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.7);
+  animation: toastIn 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.toast.is-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* واکنش‌گرا                                                           */
+/* ------------------------------------------------------------------ */
+
+
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* دکمه‌های تکمیلی                                                     */
+/* ------------------------------------------------------------------ */
+
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: 0 12px 26px -16px var(--accent);
+}
+
+/* نوری که روی هاور یا نگه‌داشتن انگشت، از روی هر دکمه رد می‌شود */
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  inset-inline-start: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.btn:hover::after,
+.btn:focus-visible::after,
+.btn:active::after {
+  opacity: 1;
+  animation: btnSweep 0.85s ease;
+}
+
+@keyframes btnSweep {
+  from {
+    inset-inline-start: -60%;
+  }
+  to {
+    inset-inline-start: 115%;
+  }
+}
+
+.btn.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* آیکون دکمه روی هاور یا نگه‌داشتن انگشت می‌لرزد */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.icon-svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+}
+
+.btn.primary:hover .btn-icon,
+.btn.primary:focus-visible .btn-icon,
+.btn.primary:active .btn-icon {
+  animation: btnBuzz 0.45s ease-in-out infinite;
+}
+
+/* ---------------- قلب علاقه‌مندی: سه‌بعدی + تپش ---------------- */
+
+.btn-icon.heart {
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.btn:hover .btn-icon.heart,
+.btn:focus-visible .btn-icon.heart,
+.btn:active .btn-icon.heart {
+  color: #ff5d8f;
+  filter: drop-shadow(0 1px 0 #c2185b) drop-shadow(0 2px 0 #ad1457)
+    drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(255, 93, 143, 0.8));
+  animation: heartBeat 0.95s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%,
+  100% {
+    transform: perspective(220px) rotateX(-14deg) scale(1.18);
+  }
+  15% {
+    transform: perspective(220px) rotateX(-14deg) scale(1.42);
+  }
+  30% {
+    transform: perspective(220px) rotateX(-14deg) scale(1.2);
+  }
+  45% {
+    transform: perspective(220px) rotateX(-14deg) scale(1.34);
+  }
+}
+
+/* قلب وقتی فعال است همیشه درخشان باشد */
+.btn.is-on .btn-icon.heart {
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------------- فلش‌های مقایسه: پررنگ + رفت‌وبرگشت ---------------- */
+
+.btn-icon.arrows {
+  transition: transform 0.2s ease, text-shadow 0.2s ease;
+}
+
+.btn:hover .btn-icon.arrows,
+.btn:focus-visible .btn-icon.arrows,
+.btn:active .btn-icon.arrows {
+  filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* دو فلش مقایسه: از هم فاصله می‌گیرند و دوباره نزدیک می‌شوند */
+.btn:hover .cmp-top,
+.btn:focus-visible .cmp-top,
+.btn:active .cmp-top,
+.icon-btn:hover .cmp-top,
+.icon-btn:focus-visible .cmp-top,
+.icon-btn:active .cmp-top {
+  animation: cmpTop 0.9s ease-in-out infinite;
+}
+
+.btn:hover .cmp-bottom,
+.btn:focus-visible .cmp-bottom,
+.btn:active .cmp-bottom,
+.icon-btn:hover .cmp-bottom,
+.icon-btn:focus-visible .cmp-bottom,
+.icon-btn:active .cmp-bottom {
+  animation: cmpBottom 0.9s ease-in-out infinite;
+}
+
+@keyframes cmpTop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.6px);
+  }
+}
+
+@keyframes cmpBottom {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.6px);
+  }
+}
+
+/* فلش اشتراک‌گذاری: بالا و پایین می‌رود */
+.btn:hover .share-arrow,
+.btn:focus-visible .share-arrow,
+.btn:active .share-arrow,
+.icon-btn:hover .share-arrow,
+.icon-btn:focus-visible .share-arrow,
+.icon-btn:active .share-arrow {
+  animation: shareBob 0.8s ease-in-out infinite;
+}
+
+@keyframes shareBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes arrowsSlide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-4px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* صفحهٔ محصول — الگوی فروشگاهی (تصویر بالا، خرید پایین)              */
+/* ------------------------------------------------------------------ */
+
+.pdp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.pdp-gallery {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: linear-gradient(170deg, var(--surface), transparent 65%), var(--solid);
+  box-shadow: var(--shadow);
+}
+
+.pdp-gallery .gallery > :first-child {
+  height: 240px;
+}
+
+/* تایمر جشنواره */
+.pdp-campaign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pdp-campaign-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.timer-icon {
+  font-size: 15px;
+}
+
+/* قلب / اشتراک‌گذاری / مقایسه — سمت چپ */
+.pdp-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.icon-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.icon-btn.is-on {
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+}
+
+.icon-btn .btn-icon {
+  font-size: 19px;
+}
+
+/* ---------------- قلب سه‌بعدی ---------------- */
+
+/* حالت پیش‌فرض: توخالی و برجسته */
+.icon-btn .btn-icon.heart {
+  color: var(--muted);
+  transform: perspective(220px) rotateX(-10deg);
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+  transition: color 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+
+/* پس‌زمینهٔ دکمهٔ قلب در حالت فعال، قرمز ملایم */
+.icon-btn.heart-btn.is-on {
+  border-color: color-mix(in srgb, #ff3b6b 50%, transparent);
+  background: color-mix(in srgb, #ff3b6b 16%, transparent);
+  color: #ff3b6b;
+}
+
+/* حالت فعال: قرمز سه‌بعدی */
+.icon-btn.is-on .btn-icon.heart {
+  color: #ff3b6b;
+  transform: perspective(220px) rotateX(-12deg) scale(1.1);
+  filter: drop-shadow(0 1px 0 #b3123f) drop-shadow(0 2px 0 #8f0e33)
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(255, 59, 107, 0.6));
+}
+
+/* ۵ ثانیه تپش بعد از کلیک */
+.icon-btn.is-beating .btn-icon.heart {
+  animation: heartBeat 0.95s ease-in-out 5;
+}
+
+/* ترک خوردن هنگام برداشتن از علاقه‌مندی‌ها */
+.icon-btn.is-breaking .btn-icon.heart {
+  animation: heartBreak 0.7s ease forwards;
+}
+
+@keyframes heartBreak {
+  0% {
+    transform: perspective(220px) rotateX(-12deg) scale(1.1);
+    color: #ff3b6b;
+  }
+  30% {
+    transform: perspective(220px) rotateX(-12deg) scale(1.28) rotate(-7deg);
+    color: #ff3b6b;
+  }
+  60% {
+    transform: perspective(220px) rotateX(-12deg) scale(0.88) rotate(9deg);
+    color: #ff3b6b;
+    opacity: 0.55;
+  }
+  100% {
+    transform: perspective(220px) rotateX(-10deg) scale(1);
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+.icon-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  inset-inline-start: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.icon-btn:hover::after,
+.icon-btn:focus-visible::after,
+.icon-btn:active::after {
+  opacity: 1;
+  animation: btnSweep 0.85s ease;
+}
+
+/* مسیر دسته‌بندی */
+.pdp-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.crumb-sep {
+  color: var(--muted);
+  opacity: 0.6;
+  font-size: 13px;
+}
+
+.pdp-title {
+  margin: 0;
+  font-size: clamp(19px, 2.4vw, 26px);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.pdp-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.pdp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.pdp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pdp-section-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pdp-section-head b {
+  font-size: 13px;
+}
+
+/* نوار خرید چسبان */
+.pdp-buybar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--solid) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+}
+
+.pdp-buy-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pdp-buy-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pdp-buy-bottom .btn.big {
+  flex: 1 1 60%;
+}
+
+.pdp-price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.pdp-price span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.pdp-price b {
+  font-size: 18px;
+  font-weight: 800;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+
+
+/* ------------------------------------------------------------------ */
+/* جشنواره                                                            */
+/* ------------------------------------------------------------------ */
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-actions .theme-toggle {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.card {
+  position: relative;
+}
+
+/* بنر سراسری جشنواره */
+.festival-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 190px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(var(--radius) + 6px);
+  overflow: hidden;
+  background: linear-gradient(135deg, #3b0a33, #6a1145 55%, #2a0722);
+  box-shadow: var(--shadow);
+  animation: fade 0.4s ease both;
+}
+
+.festival-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.festival-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.18) 55%,
+    transparent 100%
+  );
+}
+
+.festival-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 22px;
+  color: #fff;
+}
+
+.festival-overlay h2 {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 800;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.festival-chip {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, #ffd54a, #ffb300);
+  color: #3b0a33;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.festival-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.festival-timer b {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* نشان سه‌بعدی «جشنواره» روی گوشهٔ هر محصول */
+.festival-badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 3;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 213, 74, 0.45);
+  background: linear-gradient(160deg, #5c1147 0%, #3b0a33 55%, #24061f 100%);
+  color: #ffd54a;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 2px 0 #1b0417, 0 4px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: perspective(120px) rotateX(-8deg);
+}
+
+.festival-badge.inline {
+  position: static;
+  display: inline-block;
+  transform: none;
+}
+
+/* قیمت با تخفیف */
+.price-line {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.price-line .old,
+.pdp-price .old {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.price-line .is-sale {
+  color: #ff5d8f;
+}
+
+/* سبد خرید با تخفیف */
+.cart-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, #ffd54a 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #ffd54a 12%, transparent);
+  font-size: 12.5px;
+}
+
+.cart-note b {
+  color: #ffd54a;
+  font-size: 14px;
+}
+
+.chip.is-sale {
+  border-color: color-mix(in srgb, #ff5d8f 45%, transparent);
+  background: color-mix(in srgb, #ff5d8f 14%, transparent);
+  color: #ff5d8f;
+  font-weight: 700;
+}
+
+.cart-total .old {
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.cart-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cart-summary-info .saving {
+  font-size: 11.5px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cart-summary-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.cart-summary-total .old {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* ------------------------------------------------------------------ */
+/* مشخصات افقی + شیت مشخصات                                          */
+/* ------------------------------------------------------------------ */
+
+.spec-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.spec-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.spec-strip::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+
+.spec-card {
+  flex: 0 0 auto;
+  min-width: 134px;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-snap-align: start;
+}
+
+.spec-label {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.spec-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* شیت پایین‌کشویی مشخصات */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sheet-overlay.is-open {
+  opacity: 1;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--app-width);
+  max-height: 86vh;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--solid);
+  transform: translateY(100%);
+  transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.sheet-overlay.is-open .sheet {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 44px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sheet-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sheet-close:hover {
+  border-color: var(--line-strong);
+}
+
+.sheet-body {
+  overflow-y: auto;
+  padding: 14px 16px 26px;
+}
+
+.sheet-body h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.spec-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-row:last-child {
+  border-bottom: 0;
+}
+
+.spec-key {
+  padding: 9px 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.spec-val {
+  padding: 9px 12px;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+/* ------------------------------------------------------------------ */
+/* تنظیمات جشنواره                                                    */
+/* ------------------------------------------------------------------ */
+
+.admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: linear-gradient(170deg, var(--surface), transparent 65%), var(--solid);
+  box-shadow: var(--shadow);
+}
+
+.admin-card h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.admin-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-input {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.admin-file {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.admin-preview {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.admin-preview img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-actions .btn.big {
+  flex: 1 1 60%;
+}
+
+
+
+@keyframes btnBuzz {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-2px) rotate(-7deg);
+  }
+  75% {
+    transform: translateX(2px) rotate(7deg);
+  }
+}
+
+.btn.big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1.4;
+  padding: 12px 16px;
+  font-size: 14px;
+  border-radius: 13px;
+}
+
+.btn.inline {
+  display: inline-block;
+  flex: 0 0 auto;
+  text-decoration: none;
+  text-align: center;
+}
+
+.is-clickable {
+  cursor: pointer;
+}
+
+.center {
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* صفحهٔ محصول                                                        */
+/* ------------------------------------------------------------------ */
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.back:hover {
+  color: var(--accent);
+  transform: translateX(-3px);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(170deg, var(--surface), transparent 60%), var(--solid);
+  box-shadow: var(--shadow);
+  animation: fade 0.35s ease both;
+}
+
+.detail-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-fabric {
+  height: 320px;
+  border-radius: 16px;
+}
+
+.detail-swatches .swatches {
+  gap: 12px;
+}
+
+/* گالری تصاویر هر رنگ */
+.gallery-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gallery-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gallery-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.gallery-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gallery > :first-child {
+  grid-column: 1 / -1;
+  height: 300px;
+}
+
+.gallery-img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  border-radius: 14px;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-img:hover {
+  transform: scale(1.015);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.stepper .qty.wide {
+  min-width: 118px;
+  font-size: 13px;
+}
+
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* pill نباید تا عرض کامل کشیده شود (کادر خالی بالای صفحهٔ محصول) */
+.detail-info > .pill {
+  align-self: flex-start;
+}
+
+.detail-info h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.detail-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.color-option:hover {
+  border-color: var(--line-strong);
+}
+
+.color-option.is-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  font-weight: 700;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  width: max-content;
+}
+
+.unit-option {
+  padding: 6px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.unit-option.is-on {
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  width: max-content;
+}
+
+.stepper button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.stepper button:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.stepper .qty {
+  min-width: 46px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.stepper.small button {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+}
+
+.stepper.small .qty {
+  min-width: 34px;
+  font-size: 13px;
+}
+
+.price-box {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.price-box b {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.price-box b.grand {
+  font-size: 19px;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-specs {
+  margin-top: 22px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--solid);
+  box-shadow: var(--shadow);
+}
+
+.detail-specs h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.spec span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.spec b {
+  font-size: 13.5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* سبد خرید                                                           */
+/* ------------------------------------------------------------------ */
+
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cart-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(170deg, var(--surface), transparent 70%), var(--solid);
+  box-shadow: var(--shadow);
+  animation: rise 0.35s ease both;
+}
+
+.cart-fabric {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-image: var(--fabric, linear-gradient(135deg, #2a2f38, #4a515e));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.cart-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cart-name {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.cart-name:hover {
+  color: var(--accent);
+}
+
+.cart-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cart-total {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* استپر تعداد در ردیف دوم، زیر نام کالا — نه زیر قیمت واحد */
+.cart-row > .stepper {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.cart-total b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cart-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cart-summary b {
+  font-size: 19px;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+
