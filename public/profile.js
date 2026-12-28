@@ -6,7 +6,8 @@
     account: null,
     geo: [],
     usernameOk: false,
-    editingId: null
+    editingId: null,
+    renderedOnce: false
   };
 
   var checkTimer = null;
@@ -196,6 +197,17 @@
       state.usernameOk = true;
     }
 
+    // اگر اطلاعات شناسایی خالی است، فرم از اول باز باشد
+    if (!state.renderedOnce) {
+      state.renderedOnce = true;
+      var identityEmpty = !p.fullName || !p.username;
+      if (identityEmpty) {
+        document.getElementById("infoForm").hidden = false;
+        document.getElementById("infoDisplay").hidden = true;
+        document.getElementById("editInfoBtn").hidden = true;
+      }
+    }
+
     var hasPassword = Boolean(a.hasPassword);
     document.getElementById("passwordTitle").textContent = hasPassword
       ? "تغییر رمز عبور"
@@ -251,12 +263,14 @@
   document.getElementById("editInfoBtn").addEventListener("click", function () {
     document.getElementById("infoDisplay").hidden = true;
     document.getElementById("infoForm").hidden = false;
+    document.getElementById("editInfoBtn").hidden = true;
     fullNameInput.focus();
   });
 
   document.getElementById("cancelInfo").addEventListener("click", function () {
     document.getElementById("infoForm").hidden = true;
     document.getElementById("infoDisplay").hidden = false;
+    document.getElementById("editInfoBtn").hidden = false;
     render();
   });
 
@@ -334,6 +348,7 @@
       await saveProfile(payload);
       document.getElementById("infoForm").hidden = true;
       document.getElementById("infoDisplay").hidden = false;
+      document.getElementById("editInfoBtn").hidden = false;
       render();
       toast("اطلاعات ذخیره شد.");
     } catch (error) {
