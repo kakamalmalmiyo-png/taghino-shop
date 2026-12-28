@@ -58,7 +58,9 @@
     ".tg-nav-item.has-items svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(47,212,167,.75));transform:translateY(-1px) scale(1.06)}",
     ".tg-nav-badge{position:absolute;top:0;inset-inline-end:16%;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:linear-gradient(140deg,#ff5d8f,#ff3b6b);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.55)}",
     ".tg-nav-item.is-bouncing svg{animation:tgCartBounce 1.5s ease-in-out}",
-    "@keyframes tgCartBounce{0%,100%{transform:translateY(0) scale(1.06)}20%{transform:translateY(-7px) scale(1.12)}40%{transform:translateY(0) scale(1.06)}60%{transform:translateY(-4px) scale(1.1)}80%{transform:translateY(0) scale(1.06)}}"
+    "@keyframes tgCartBounce{0%,100%{transform:translateY(0) scale(1.06)}20%{transform:translateY(-7px) scale(1.12)}40%{transform:translateY(0) scale(1.06)}60%{transform:translateY(-4px) scale(1.1)}80%{transform:translateY(0) scale(1.06)}}",
+    ".tg-nav-item:hover svg,.tg-nav-item:active svg,.tg-nav-item:focus-visible svg{animation:tgNavHop .55s ease-in-out 5}",
+    "@keyframes tgNavHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}"
   ].join("\n");
 
   var style = document.createElement("style");
