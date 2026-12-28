@@ -247,8 +247,7 @@
   function openMega() {
     var existing = document.getElementById("tgMega");
     if (existing) {
-      existing.remove();
-      syncLock();
+      closeMega();
       return;
     }
 
@@ -565,14 +564,27 @@
     head.appendChild(button);
   }
 
+  function closeMega() {
+    var box = document.getElementById("tgMega");
+    if (box) box.remove();
+    syncLock();
+  }
+
   document.addEventListener("click", function (event) {
     var target = event.target;
     if (!target || !target.closest) return;
+
     var sideButton = target.closest(".tg-mega-side button");
     if (sideButton) {
       renderMega(categoryTree || [], sideButton.getAttribute("data-type"));
+      return;
     }
+
+    var megaLink = target.closest(".tg-mega a");
+    if (megaLink) closeMega();
   });
+
+  window.addEventListener("hashchange", closeMega);
 
   function boot() {
     buildNav();
