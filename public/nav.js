@@ -60,7 +60,24 @@
     ".tg-nav-item.is-bouncing svg{animation:tgCartBounce 1.5s ease-in-out}",
     "@keyframes tgCartBounce{0%,100%{transform:translateY(0) scale(1.06)}20%{transform:translateY(-7px) scale(1.12)}40%{transform:translateY(0) scale(1.06)}60%{transform:translateY(-4px) scale(1.1)}80%{transform:translateY(0) scale(1.06)}}",
     ".tg-nav-item:hover svg,.tg-nav-item:active svg,.tg-nav-item:focus-visible svg{animation:tgNavHop .55s ease-in-out 5}",
-    "@keyframes tgNavHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}"
+    "@keyframes tgNavHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}",
+    ".tg-cat-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
+    ".tg-cat-btn:hover{border-color:var(--accent);color:var(--accent)}",
+    ".tg-mega{position:fixed;inset:0;z-index:150;display:flex;justify-content:center;align-items:flex-start;padding:64px 12px 12px;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);animation:tgLbIn .18s ease both}",
+    ".tg-mega[hidden]{display:none !important}",
+    ".tg-mega-panel{display:flex;width:min(96vw,900px);max-height:78vh;border:1px solid var(--line-strong);border-radius:18px;background:var(--solid);overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.95)}",
+    ".tg-mega-side{flex:0 0 180px;overflow-y:auto;border-inline-end:1px solid var(--line);background:var(--surface)}",
+    ".tg-mega-side button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;text-align:right;cursor:pointer}",
+    ".tg-mega-side button small{font-size:10.5px;opacity:.7}",
+    ".tg-mega-side button.is-active{background:var(--surface-2);color:var(--accent);font-weight:700}",
+    ".tg-mega-body{flex:1;overflow-y:auto;padding:16px}",
+    ".tg-mega-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}",
+    ".tg-mega-head h3{margin:0;font-size:14px;font-weight:800}",
+    ".tg-mega-head a{color:var(--accent);font-size:12px;text-decoration:none;font-weight:700}",
+    ".tg-mega-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}",
+    ".tg-mega-col h4{margin:0 0 6px;font-size:12.5px;color:var(--accent);font-weight:800}",
+    ".tg-mega-col a{display:block;padding:5px 0;color:var(--muted);font-size:12px;text-decoration:none}",
+    ".tg-mega-col a:hover{color:var(--ink)}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -203,11 +220,143 @@
     actions.prepend(button);
   }
 
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  var categoryTree = null;
+
+  function buildCategoryButton() {
+    var header = document.querySelector(".topbar") || document.querySelector("header");
+    if (!header || document.getElementById("tgCatBtn")) return;
+
+    var button = document.createElement("button");
+    button.id = "tgCatBtn";
+    button.type = "button";
+    button.className = "tg-cat-btn";
+    button.textContent = "☰ دسته‌بندی";
+    button.addEventListener("click", openMega);
+
+    header.insertBefore(button, header.firstChild);
+  }
+
+  function openMega() {
+    var existing = document.getElementById("tgMega");
+    if (existing) {
+      existing.remove();
+      syncLock();
+      return;
+    }
+
+    var box = document.createElement("div");
+    box.id = "tgMega";
+    box.className = "tg-mega";
+    box.innerHTML =
+      '<div class="tg-mega-panel"><div class="tg-mega-side" id="tgMegaSide"></div><div class="tg-mega-body" id="tgMegaBody"></div></div>';
+    document.body.appendChild(box);
+
+    box.addEventListener("click", function (event) {
+      if (event.target === box) {
+        box.remove();
+        syncLock();
+      }
+    });
+
+    syncLock();
+    loadCategories();
+  }
+
+  function loadCategories() {
+    if (categoryTree) {
+      renderMega(categoryTree, categoryTree[0] && categoryTree[0].name);
+      return;
+    }
+
+    fetch("/api/categories")
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        categoryTree = data.categories || [];
+        renderMega(categoryTree, categoryTree[0] && categoryTree[0].name);
+      })
+      .catch(function () {
+        /* بی‌اهمیت */
+      });
+  }
+
+  function renderMega(tree, activeName) {
+    var side = document.getElementById("tgMegaSide");
+    var body = document.getElementById("tgMegaBody");
+    if (!side || !body) return;
+
+    side.innerHTML = tree
+      .map(function (category) {
+        return (
+          '<button type="button" data-type="' +
+          esc(category.name) +
+          '" class="' +
+          (category.name === activeName ? "is-active" : "") +
+          '"><span>' +
+          esc(category.name) +
+          "</span><small>" +
+          category.count +
+          "</small></button>"
+        );
+      })
+      .join("");
+
+    var active = null;
+    for (var i = 0; i < tree.length; i++) {
+      if (tree[i].name === activeName) {
+        active = tree[i];
+        break;
+      }
+    }
+    if (!active) active = tree[0];
+
+    if (!active) {
+      body.innerHTML = '<div class="tg-mega-col">دسته‌ای وجود ندارد.</div>';
+      return;
+    }
+
+    body.innerHTML =
+      '<div class="tg-mega-head"><h3>' +
+      esc(active.name) +
+      '</h3><a href="/#/list/product_type/' +
+      encodeURIComponent(active.name) +
+      '">همهٔ ' +
+      esc(active.name) +
+      " ›</a></div>" +
+      '<div class="tg-mega-cols">' +
+      active.materials
+        .map(function (material) {
+          return (
+            '<div class="tg-mega-col"><h4>' +
+            esc(material.name) +
+            '</h4><a href="/#/list/material/' +
+            encodeURIComponent(material.name) +
+            '">' +
+            esc(material.name) +
+            " (" +
+            material.count +
+            ")</a></div>"
+          );
+        })
+        .join("") +
+      "</div>";
+  }
+
   function syncLock() {
     var open =
       document.querySelector(".sheet-overlay.is-open") ||
       document.querySelector(".sheet-overlay:not([hidden])") ||
       document.querySelector(".tg-lightbox") ||
+      document.querySelector(".tg-mega") ||
       document.querySelector(".tg-modal");
 
     var locked = Boolean(open);
@@ -416,10 +565,20 @@
     head.appendChild(button);
   }
 
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var sideButton = target.closest(".tg-mega-side button");
+    if (sideButton) {
+      renderMega(categoryTree || [], sideButton.getAttribute("data-type"));
+    }
+  });
+
   function boot() {
     buildNav();
     buildLogout();
     buildFavoritesClear();
+    buildCategoryButton();
     checkProfile();
     checkCart();
     setInterval(checkCart, 15000);
@@ -436,6 +595,7 @@
     buildNav();
     buildLogout();
     buildFavoritesClear();
+    buildCategoryButton();
     syncLock();
   });
   observer.observe(document.body, {

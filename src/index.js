@@ -486,6 +486,33 @@ export default {
       return json({ items: PRODUCTS });
     }
 
+    if (path === "/api/categories" && method === "GET") {
+      const types = new Map();
+
+      for (const product of PRODUCTS) {
+        const type = product.product_type || "سایر";
+        const material = product.material || "سایر";
+        if (!types.has(type)) types.set(type, new Map());
+        const materials = types.get(type);
+        materials.set(material, (materials.get(material) || 0) + 1);
+      }
+
+      const categories = Array.from(types.entries()).map(([name, materials]) => {
+        const list = Array.from(materials.entries()).map(([material, count]) => ({
+          name: material,
+          count
+        }));
+        return {
+          name,
+          count: list.reduce((sum, item) => sum + item.count, 0),
+          materials: list
+        };
+      });
+
+      categories.sort((a, b) => b.count - a.count);
+      return json({ categories });
+    }
+
     const productMatch = path.match(/^\/api\/products\/([^/]+)$/);
     if (productMatch && method === "GET") {
       const item = byId(decodeURIComponent(productMatch[1]));
