@@ -486,6 +486,48 @@ export default {
       return json({ items: PRODUCTS });
     }
 
+    /* ---------------- بنرها ---------------- */
+
+    if (path === "/api/banners" && method === "GET") {
+      const banners = await readState(env, "banners", []);
+      return json({ banners });
+    }
+
+    if (path === "/api/banners" && method === "POST") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const body = await request.json().catch(() => ({}));
+      const image = String(body.image || "");
+      const link = String(body.link || "").trim();
+
+      if (!image) return json({ ok: false, error: "تصویر بنر لازم است." }, 400);
+      if (image.length > 3000000) return json({ ok: false, error: "حجم تصویر بیش از حد مجاز است." }, 400);
+
+      const banners = await readState(env, "banners", []);
+      banners.push({
+        id: randomId(8),
+        image,
+        link,
+        title: String(body.title || "").trim().slice(0, 80),
+        createdAt: Date.now()
+      });
+      await writeState(env, "banners", banners);
+      return json({ ok: true, banners });
+    }
+
+    const bannerMatch = path.match(/^\/api\/banners\/([^/]+)$/);
+    if (bannerMatch && method === "DELETE") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+
+      const id = decodeURIComponent(bannerMatch[1]);
+      const banners = await readState(env, "banners", []);
+      const next = banners.filter((b) => b.id !== id);
+      await writeState(env, "banners", next);
+      return json({ ok: true, banners: next });
+    }
+
     if (path === "/api/categories" && method === "GET") {
       const types = new Map();
 
@@ -654,7 +696,9 @@ export default {
       if (fullName) profile.fullName = fullName;
       if (username) profile.username = username;
       if (phone) profile.phone = phone;
-      if (email) profile.email = email;
+      // ایمیل حساب گوگل یا ایمیل، شناسهٔ ورود است و قابل تغییر نیست
+      const emailLocked = session.userKey.indexOf("emailuser:") === 0;
+      if (email && !emailLocked) profile.email = email;
       if (firstName) profile.firstName = firstName;
       if (lastName) profile.lastName = lastName;
       if (nationalId) profile.nationalId = nationalId;

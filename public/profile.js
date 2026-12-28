@@ -151,7 +151,26 @@
     document.getElementById("nationalId").value = p.nationalId || "";
     document.getElementById("birthDate").value = p.birthDate || "";
     document.getElementById("phone").value = p.phone || a.mobile || "";
-    document.getElementById("email").value = p.email || a.email || "";
+
+    var emailInput = document.getElementById("email");
+    emailInput.value = p.email || a.email || "";
+
+    var emailLocked = a.provider === "google" || a.provider === "email";
+    emailInput.readOnly = emailLocked;
+    emailInput.style.opacity = emailLocked ? "0.65" : "1";
+    emailInput.style.cursor = emailLocked ? "not-allowed" : "text";
+    emailInput.title = emailLocked ? "ایمیل حساب گوگل قابل تغییر نیست" : "";
+
+    var emailField = emailInput.closest(".pf-field");
+    var oldHint = emailField && emailField.querySelector(".pf-lock-hint");
+    if (emailLocked && emailField && !oldHint) {
+      var hint = document.createElement("small");
+      hint.className = "pf-hint pf-lock-hint";
+      hint.textContent = "این ایمیل همان حساب گوگل شماست و قابل تغییر نیست.";
+      emailField.appendChild(hint);
+    } else if (!emailLocked && oldHint) {
+      oldHint.remove();
+    }
 
     var steps = 0;
     if (p.fullName) steps++;
@@ -644,6 +663,131 @@
     } catch (error) {
       festError.textContent = error.message;
       festError.hidden = false;
+    }
+  });
+
+  /* ---------------- مدیریت بنرها ---------------- */
+
+  var bannersSheet = document.getElementById("bannersSheet");
+  var bannerError = document.getElementById("bannerError");
+  var bannerList = document.getElementById("bannerList");
+
+  function renderBanners(list) {
+    if (!list.length) {
+      bannerList.innerHTML = '<div class="pf-empty">هنوز بنری اضافه نشده است.</div>';
+      return;
+    }
+
+    bannerList.innerHTML = list
+      .map(function (banner) {
+        return (
+          '<div class="pf-banner-item"><img src="' +
+          banner.image +
+          '" alt=""><div><b>' +
+          esc(banner.title || "بدون عنوان") +
+          "</b><small>" +
+          esc(banner.link || "بدون مسیر") +
+          '</small></div><button type="button" data-banner="' +
+          esc(banner.id) +
+          '">حذف</button></div>'
+        );
+      })
+      .join("");
+  }
+
+  function loadBanners() {
+    fetch("/api/banners")
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        renderBanners((data && data.banners) || []);
+      })
+      .catch(function () {
+        /* بی‌اهمیت */
+      });
+  }
+
+  document.getElementById("bannersBtn").addEventListener("click", function () {
+    bannerError.hidden = true;
+    bannersSheet.hidden = false;
+    loadBanners();
+  });
+
+  document.getElementById("bannersClose").addEventListener("click", function () {
+    bannersSheet.hidden = true;
+  });
+
+  bannersSheet.addEventListener("click", function (event) {
+    if (event.target === bannersSheet) bannersSheet.hidden = true;
+  });
+
+  bannerList.addEventListener("click", async function (event) {
+    var id = event.target.getAttribute && event.target.getAttribute("data-banner");
+    if (!id) return;
+
+    try {
+      var response = await fetch("/api/banners/" + encodeURIComponent(id), { method: "DELETE" });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "حذف نشد.");
+      renderBanners(result.banners || []);
+      toast("بنر حذف شد.");
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
+  async function compressImage(file, maxWidth, quality) {
+    var bitmap = await createImageBitmap(file);
+    var scale = Math.min(1, maxWidth / bitmap.width);
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    var q = quality;
+    var url = canvas.toDataURL("image/jpeg", q);
+    while (url.length > 900000 && q > 0.4) {
+      q -= 0.1;
+      url = canvas.toDataURL("image/jpeg", q);
+    }
+    return url;
+  }
+
+  document.getElementById("bannerAdd").addEventListener("click", async function () {
+    bannerError.hidden = true;
+
+    var fileInput = document.getElementById("bannerFile");
+    var file = fileInput.files && fileInput.files[0];
+    var link = document.getElementById("bannerLink").value.trim();
+    var title = document.getElementById("bannerTitle").value.trim();
+
+    if (!file) {
+      bannerError.textContent = "یک تصویر انتخاب کنید.";
+      bannerError.hidden = false;
+      return;
+    }
+
+    try {
+      toast("در حال فشرده‌سازی تصویر…");
+      var image = await compressImage(file, 1200, 0.82);
+
+      var response = await fetch("/api/banners", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ image: image, link: link, title: title })
+      });
+      var result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "افزودن نشد.");
+
+      renderBanners(result.banners || []);
+      fileInput.value = "";
+      document.getElementById("bannerLink").value = "";
+      document.getElementById("bannerTitle").value = "";
+      toast("بنر اضافه شد.");
+    } catch (error) {
+      bannerError.textContent = error.message;
+      bannerError.hidden = false;
     }
   });
 
