@@ -1,6 +1,6 @@
 import PRODUCTS from "../data/seed.json";
 
-const MAX_COMPARE = 4;
+const MAX_COMPARE = 3;
 const SESSION_COOKIE = "taghino_session";
 const SESSION_DAYS = 30;
 
@@ -781,7 +781,7 @@ export default {
       if (method === "POST") {
         if (!ids.includes(id)) {
           if (ids.length >= MAX_COMPARE) {
-            return json({ ok: false, error: "حداکثر ۴ محصول را می‌توانید مقایسه کنید." }, 409);
+            return json({ ok: false, error: "حداکثر ۳ محصول را می‌توانید مقایسه کنید." }, 409);
           }
           ids.push(id);
         }
