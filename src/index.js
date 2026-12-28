@@ -345,7 +345,11 @@ export default {
         if (mapped) userKey = mapped;
       } else {
         const mobile = normalizeMobile(identifier);
-        if (mobile) userKey = "user:" + mobile;
+        if (mobile) {
+          // شماره ممکن است در پروفایل یک حساب گوگل ثبت شده باشد
+          const mapped = await env.SHOP_KV.get("phone:" + mobile);
+          userKey = mapped || "user:" + mobile;
+        }
       }
 
       if (!userKey) {

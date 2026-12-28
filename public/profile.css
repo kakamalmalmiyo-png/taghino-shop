@@ -464,6 +464,128 @@ body.tg-locked .pf-top {
   border-color: var(--accent);
 }
 
+.pf-date select option,
+select option {
+  background: #11161e;
+  color: #eef2f7;
+}
+
+/* تقویم شمسی */
+.pf-date-input {
+  display: flex;
+  gap: 8px;
+}
+
+.pf-date-input input {
+  flex: 1;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pf-date-input button {
+  flex: 0 0 auto;
+  width: 44px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.pf-date-input button:hover {
+  border-color: var(--accent);
+}
+
+.pf-calendar {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--solid);
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+.pf-calendar[hidden] {
+  display: none !important;
+}
+
+.pf-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pf-cal-head b {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pf-cal-head button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pf-cal-head button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pf-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.pf-cal-dow {
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.pf-cal-day {
+  padding: 7px 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pf-cal-day:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pf-cal-day.is-empty {
+  background: transparent;
+  cursor: default;
+}
+
+.pf-cal-day.is-selected {
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+
 .pf-username {
   position: relative;
 }

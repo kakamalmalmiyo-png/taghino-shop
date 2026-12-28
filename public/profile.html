@@ -94,14 +94,14 @@
               <input id="nationalId" type="text" dir="ltr" inputmode="numeric" maxlength="10" />
             </label>
 
-            <label class="pf-field">
+            <div class="pf-field">
               <span>تاریخ تولد (شمسی)</span>
-              <div class="pf-date">
-                <select id="birthDay"></select>
-                <select id="birthMonth"></select>
-                <select id="birthYear"></select>
+              <div class="pf-date-input">
+                <input id="birthDateText" type="text" readonly placeholder="انتخاب تاریخ" />
+                <button type="button" id="birthDateBtn" aria-label="تقویم">📅</button>
               </div>
-            </label>
+              <div class="pf-calendar" id="birthCalendar" hidden></div>
+            </div>
 
             <div class="pf-row">
               <button class="pf-save" id="saveInfo" type="button">ذخیره</button>

@@ -125,55 +125,147 @@
     return { gy: gy, gm: gm, gd: gd };
   }
 
-  function buildDateSelects() {
-    var day = document.getElementById("birthDay");
-    var month = document.getElementById("birthMonth");
-    var year = document.getElementById("birthYear");
-    if (!day || day.options.length) return;
+  function jalaliMonthLength(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    var g = jalaliToGregorian(jy, 12, 30);
+    var back = gregorianToJalali(g.gy, g.gm, g.gd);
+    return back.jm === 12 && back.jd === 30 ? 30 : 29;
+  }
 
-    for (var d = 1; d <= 31; d++) day.appendChild(new Option(String(d), String(d)));
-    for (var m = 0; m < 12; m++) month.appendChild(new Option(JALALI_MONTHS[m], String(m + 1)));
-
-    var now = new Date();
-    var today = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    for (var y = today.jy; y >= today.jy - 100; y--) {
-      year.appendChild(new Option(String(y), String(y)));
-    }
+  function birthText(j) {
+    return j.jd + " " + JALALI_MONTHS[j.jm - 1] + " " + j.jy;
   }
 
   function setBirthDate(iso) {
-    var day = document.getElementById("birthDay");
-    var month = document.getElementById("birthMonth");
-    var year = document.getElementById("birthYear");
-    if (!day) return;
+    var text = document.getElementById("birthDateText");
+    if (!text) return;
 
     if (!iso) {
-      day.value = "1";
-      month.value = "1";
-      year.value = "";
+      state.birth = null;
+      text.value = "";
       return;
     }
 
     var date = new Date(iso);
-    if (isNaN(date.getTime())) return;
+    if (isNaN(date.getTime())) {
+      state.birth = null;
+      text.value = "";
+      return;
+    }
 
     var j = gregorianToJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
-    day.value = String(j.jd);
-    month.value = String(j.jm);
-    year.value = String(j.jy);
+    state.birth = { jy: j.jy, jm: j.jm, jd: j.jd };
+    text.value = birthText(state.birth);
   }
 
   function readBirthDate() {
-    var day = Number(document.getElementById("birthDay").value);
-    var month = Number(document.getElementById("birthMonth").value);
-    var year = Number(document.getElementById("birthYear").value);
-    if (!year || !month || !day) return "";
+    if (!state.birth) return "";
 
-    var g = jalaliToGregorian(year, month, day);
+    var g = jalaliToGregorian(state.birth.jy, state.birth.jm, state.birth.jd);
     var pad = function (n) {
       return String(n).padStart(2, "0");
     };
     return g.gy + "-" + pad(g.gm) + "-" + pad(g.gd);
+  }
+
+  var calView = null;
+
+  function renderCalendar(jy, jm) {
+    var box = document.getElementById("birthCalendar");
+    if (!box) return;
+
+    calView = { jy: jy, jm: jm };
+
+    var days = jalaliMonthLength(jy, jm);
+    var first = jalaliToGregorian(jy, jm, 1);
+    var dow = (new Date(first.gy, first.gm - 1, first.gd).getDay() + 1) % 7;
+
+    var html =
+      '<div class="pf-cal-head">' +
+      '<button type="button" data-cal="prev">‹</button>' +
+      "<b>" +
+      JALALI_MONTHS[jm - 1] +
+      " " +
+      jy +
+      "</b>" +
+      '<button type="button" data-cal="next">›</button>' +
+      '</div><div class="pf-cal-grid">';
+
+    var dows = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+    for (var i = 0; i < 7; i++) html += '<span class="pf-cal-dow">' + dows[i] + "</span>";
+
+    for (var e = 0; e < dow; e++) html += '<span class="pf-cal-day is-empty"></span>';
+
+    for (var d = 1; d <= days; d++) {
+      var selected =
+        state.birth && state.birth.jy === jy && state.birth.jm === jm && state.birth.jd === d;
+      html +=
+        '<button type="button" class="pf-cal-day' +
+        (selected ? " is-selected" : "") +
+        '" data-day="' +
+        d +
+        '">' +
+        d +
+        "</button>";
+    }
+
+    html += "</div>";
+    box.innerHTML = html;
+  }
+
+  function openCalendar() {
+    var box = document.getElementById("birthCalendar");
+    if (!box) return;
+
+    if (!box.hidden) {
+      box.hidden = true;
+      return;
+    }
+
+    var now = new Date();
+    var today = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    var base = state.birth || { jy: today.jy - 25, jm: 1, jd: 1 };
+
+    renderCalendar(base.jy, base.jm);
+    box.hidden = false;
+  }
+
+  var birthBtn = document.getElementById("birthDateBtn");
+  var birthText = document.getElementById("birthDateText");
+  var birthCal = document.getElementById("birthCalendar");
+
+  if (birthBtn) birthBtn.addEventListener("click", openCalendar);
+  if (birthText) birthText.addEventListener("click", openCalendar);
+
+  if (birthCal) {
+    birthCal.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target.getAttribute) return;
+
+      var nav = target.getAttribute("data-cal");
+      if (nav === "prev" || nav === "next") {
+        var jy = calView.jy;
+        var jm = calView.jm + (nav === "next" ? 1 : -1);
+        if (jm < 1) {
+          jm = 12;
+          jy--;
+        }
+        if (jm > 12) {
+          jm = 1;
+          jy++;
+        }
+        renderCalendar(jy, jm);
+        return;
+      }
+
+      var day = target.getAttribute("data-day");
+      if (day) {
+        state.birth = { jy: calView.jy, jm: calView.jm, jd: Number(day) };
+        document.getElementById("birthDateText").value = birthText(state.birth);
+        birthCal.hidden = true;
+      }
+    });
   }
 
   function formatJalali(iso) {
@@ -313,7 +405,6 @@
     fullNameInput.value = p.fullName || "";
     usernameInput.value = p.username || "";
     document.getElementById("nationalId").value = p.nationalId || "";
-    buildDateSelects();
     setBirthDate(p.birthDate);
     document.getElementById("phone").value = p.phone || a.mobile || "";
 
