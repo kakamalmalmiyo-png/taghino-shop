@@ -230,6 +230,18 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
+    if (path === "/orders.html" || path === "/orders") {
+      const session = await sessionOf(request, env);
+      if (!session) return Response.redirect(new URL("/login.html", url).toString(), 302);
+      return env.ASSETS.fetch(request);
+    }
+
+    if (path === "/messages.html" || path === "/messages") {
+      const session = await sessionOf(request, env);
+      if (!session) return Response.redirect(new URL("/login.html", url).toString(), 302);
+      return env.ASSETS.fetch(request);
+    }
+
     /* ---------------- محافظ صفحهٔ اصلی ---------------- */
 
     if (path === "/" || path === "/index.html") {
@@ -484,6 +496,24 @@ export default {
 
     if (path === "/api/products" && method === "GET") {
       return json({ items: PRODUCTS });
+    }
+
+    /* ---------------- سفارش‌ها و پیام‌ها ---------------- */
+
+    if (path === "/api/me/orders" && method === "GET") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const status = String(url.searchParams.get("status") || "");
+      const all = await readState(env, "orders:" + session.userKey, []);
+      const items = status ? all.filter((o) => o.status === status) : all;
+      return json({ ok: true, items });
+    }
+
+    if (path === "/api/me/notifications" && method === "GET") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const items = await readState(env, "notifications:" + session.userKey, []);
+      return json({ ok: true, items });
     }
 
     /* ---------------- بنرها ---------------- */

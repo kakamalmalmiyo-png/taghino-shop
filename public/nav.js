@@ -77,7 +77,35 @@
     ".tg-mega-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}",
     ".tg-mega-col h4{margin:0 0 6px;font-size:12.5px;color:var(--accent);font-weight:800}",
     ".tg-mega-col a{display:block;padding:5px 0;color:var(--muted);font-size:12px;text-decoration:none}",
-    ".tg-mega-col a:hover{color:var(--ink)}"
+    ".tg-mega-col a:hover{color:var(--ink)}",
+    ".shop-hero{display:none !important}",
+    ".tg-banners{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:16px;padding-bottom:6px;scrollbar-width:thin}",
+    ".tg-banners::-webkit-scrollbar{height:4px}",
+    ".tg-banners::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:4px}",
+    ".tg-banner{flex:0 0 auto;width:88%;scroll-snap-align:center;display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--solid);text-decoration:none;transition:transform .2s ease,border-color .2s ease}",
+    ".tg-banner:hover{transform:translateY(-2px);border-color:var(--line-strong)}",
+    ".tg-banner img{display:block;width:100%;height:168px;object-fit:cover}",
+    ".tg-banner span{display:block;padding:8px 12px;font-size:12px;color:var(--muted)}",
+    ".tg-menu-btn{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;flex:0 0 auto}",
+    ".tg-menu-btn svg{width:20px;height:20px;display:block}",
+    ".tg-drawer{position:fixed;inset:0;z-index:190;pointer-events:none}",
+    ".tg-drawer.is-open{pointer-events:auto}",
+    ".tg-drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);opacity:0;transition:opacity .25s ease}",
+    ".tg-drawer.is-open .tg-drawer-backdrop{opacity:1}",
+    ".tg-drawer-panel{position:absolute;top:0;bottom:0;right:0;width:min(84vw,300px);display:flex;flex-direction:column;background:var(--solid);border-inline-start:1px solid var(--line-strong);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.7,.3,1);overflow-y:auto;box-shadow:-20px 0 60px -30px rgba(0,0,0,.9)}",
+    ".tg-drawer.is-open .tg-drawer-panel{transform:translateX(0)}",
+    ".tg-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-bottom:1px solid var(--line)}",
+    ".tg-drawer-head b{font-size:15px;font-weight:800}",
+    ".tg-drawer-close{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}",
+    ".tg-drawer-item{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13.5px;text-align:right;text-decoration:none;cursor:pointer}",
+    ".tg-drawer-item:hover{background:var(--surface)}",
+    ".tg-di{font-size:17px;line-height:1}",
+    ".tg-arrow{margin-inline-start:auto;color:var(--muted);transition:transform .2s ease}",
+    ".tg-drawer-item.is-open .tg-arrow{transform:rotate(-90deg)}",
+    ".tg-drawer-sub{display:flex;flex-direction:column;background:var(--surface)}",
+    ".tg-drawer-sub[hidden]{display:none !important}",
+    ".tg-drawer-sub a{padding:11px 16px;color:var(--muted);font-size:12.5px;text-decoration:none;border-bottom:1px solid var(--line)}",
+    ".tg-drawer-sub a:hover{color:var(--accent)}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -350,12 +378,76 @@
       "</div>";
   }
 
+  function closeDrawer() {
+    var box = document.getElementById("tgDrawer");
+    if (box) box.remove();
+    syncLock();
+  }
+
+  function openDrawer() {
+    if (document.getElementById("tgDrawer")) return;
+
+    var box = document.createElement("div");
+    box.id = "tgDrawer";
+    box.className = "tg-drawer is-open";
+    box.innerHTML =
+      '<div class="tg-drawer-backdrop"></div>' +
+      '<aside class="tg-drawer-panel">' +
+      '<div class="tg-drawer-head"><b>منوی طاقینو</b><button class="tg-drawer-close" type="button" aria-label="بستن">×</button></div>' +
+      '<a class="tg-drawer-item" href="/"><span class="tg-di">🏠</span>خانه (فروشگاه)</a>' +
+      '<button class="tg-drawer-item" type="button" data-toggle="orders"><span class="tg-di">📦</span>سفارش‌ها<span class="tg-arrow">‹</span></button>' +
+      '<div class="tg-drawer-sub" id="tgSubOrders" hidden>' +
+      '<a href="/orders.html?status=current">جاری</a>' +
+      '<a href="/orders.html?status=canceled">لغو شده</a>' +
+      '<a href="/orders.html?status=delivered">تحویل شده</a>' +
+      "</div>" +
+      '<a class="tg-drawer-item" href="/#/favorites"><span class="tg-di">♥</span>علاقه‌مندی‌ها</a>' +
+      '<a class="tg-drawer-item" href="/messages.html"><span class="tg-di">🔔</span>پیام‌ها (اعلان‌ها)</a>' +
+      '<a class="tg-drawer-item" href="/profile.html"><span class="tg-di">⚙</span>تنظیمات (حساب کاربری)</a>' +
+      "</aside>";
+
+    document.body.appendChild(box);
+    syncLock();
+
+    box.querySelector(".tg-drawer-backdrop").addEventListener("click", closeDrawer);
+    box.querySelector(".tg-drawer-close").addEventListener("click", closeDrawer);
+
+    var toggle = box.querySelector('[data-toggle="orders"]');
+    toggle.addEventListener("click", function () {
+      var sub = document.getElementById("tgSubOrders");
+      sub.hidden = !sub.hidden;
+      toggle.classList.toggle("is-open", !sub.hidden);
+    });
+
+    var links = box.querySelectorAll("a");
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener("click", closeDrawer);
+    }
+  }
+
+  function buildMenuButton() {
+    var header = document.querySelector(".topbar") || document.querySelector("header");
+    if (!header || document.getElementById("tgMenuBtn")) return;
+
+    var button = document.createElement("button");
+    button.id = "tgMenuBtn";
+    button.type = "button";
+    button.className = "tg-menu-btn";
+    button.setAttribute("aria-label", "منو");
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    button.addEventListener("click", openDrawer);
+
+    header.insertBefore(button, header.firstChild);
+  }
+
   function syncLock() {
     var open =
       document.querySelector(".sheet-overlay.is-open") ||
       document.querySelector(".sheet-overlay:not([hidden])") ||
       document.querySelector(".tg-lightbox") ||
       document.querySelector(".tg-mega") ||
+      document.querySelector(".tg-drawer.is-open") ||
       document.querySelector(".tg-modal");
 
     var locked = Boolean(open);
@@ -540,6 +632,54 @@
     }, 1600);
   }
 
+  var bannersLoaded = false;
+
+  function buildBanners() {
+    var hero = document.querySelector(".shop-hero");
+    if (hero) hero.style.display = "none";
+
+    var grid = document.querySelector("#productGrid");
+    if (!grid) return;
+    if (document.getElementById("tgBanners") || bannersLoaded) return;
+
+    bannersLoaded = true;
+
+    var box = document.createElement("div");
+    box.id = "tgBanners";
+    box.className = "tg-banners";
+    grid.parentNode.insertBefore(box, grid);
+
+    fetch("/api/banners")
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        var list = (data && data.banners) || [];
+        if (!list.length) {
+          box.remove();
+          return;
+        }
+        box.innerHTML = list
+          .map(function (banner) {
+            return (
+              '<a class="tg-banner" href="' +
+              esc(banner.link || "#/") +
+              '"><img src="' +
+              banner.image +
+              '" alt="' +
+              esc(banner.title || "") +
+              '" loading="lazy">' +
+              (banner.title ? "<span>" + esc(banner.title) + "</span>" : "") +
+              "</a>"
+            );
+          })
+          .join("");
+      })
+      .catch(function () {
+        box.remove();
+      });
+  }
+
   function buildFavoritesClear() {
     var head = document.querySelector("#view-favorites .section-head");
     if (!head || document.getElementById("tgClearFavorites")) return;
@@ -591,6 +731,8 @@
     buildLogout();
     buildFavoritesClear();
     buildCategoryButton();
+    buildMenuButton();
+    buildBanners();
     checkProfile();
     checkCart();
     setInterval(checkCart, 15000);
@@ -608,6 +750,8 @@
     buildLogout();
     buildFavoritesClear();
     buildCategoryButton();
+    buildMenuButton();
+    buildBanners();
     syncLock();
   });
   observer.observe(document.body, {
