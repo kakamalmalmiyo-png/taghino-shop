@@ -106,6 +106,15 @@ body {
   display: none !important;
 }
 
+body.tg-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+body.tg-locked .pf-top {
+  pointer-events: none;
+}
+
 .pf-sheet-card {
   display: flex;
   flex-direction: column;

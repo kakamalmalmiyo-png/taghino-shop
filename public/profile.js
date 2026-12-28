@@ -38,6 +38,18 @@
   var festError = document.getElementById("festError");
   var toastBox = document.getElementById("toast");
 
+  /* قفل کردن صفحهٔ زیرین وقتی شیتی باز است */
+  function syncLock() {
+    var open = document.querySelector(".pf-sheet:not([hidden])");
+    document.body.classList.toggle("tg-locked", Boolean(open));
+  }
+
+  var lockObserver = new MutationObserver(syncLock);
+  var sheetNodes = document.querySelectorAll(".pf-sheet");
+  for (var s = 0; s < sheetNodes.length; s++) {
+    lockObserver.observe(sheetNodes[s], { attributes: true, attributeFilter: ["hidden"] });
+  }
+
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
