@@ -66,6 +66,14 @@ function sessionToken(request) {
   return getCookie(request, SESSION_COOKIE) || bearer(request);
 }
 
+/* نشست‌های قدیمی فیلد userKey ندارند؛ از mobile بازسازی می‌شود */
+function resolveUserKey(session) {
+  if (!session) return "";
+  if (session.userKey) return session.userKey;
+  if (session.mobile) return "user:" + session.mobile;
+  return "";
+}
+
 async function currentUser(request, env) {
   const token = sessionToken(request);
   if (!token) return null;
@@ -73,7 +81,9 @@ async function currentUser(request, env) {
   if (!raw) return null;
   try {
     const session = JSON.parse(raw);
-    const userRaw = await env.SHOP_KV.get(session.userKey);
+    const userKey = resolveUserKey(session);
+    if (!userKey) return null;
+    const userRaw = await env.SHOP_KV.get(userKey);
     if (!userRaw) return null;
     const user = JSON.parse(userRaw);
     return {
@@ -168,7 +178,11 @@ async function sessionOf(request, env) {
   const raw = await env.SHOP_KV.get("session:" + token);
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    const session = JSON.parse(raw);
+    const userKey = resolveUserKey(session);
+    if (!userKey) return null;
+    session.userKey = userKey;
+    return session;
   } catch {
     return null;
   }

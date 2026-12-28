@@ -794,13 +794,25 @@
   /* ---------------- خروج ---------------- */
 
   function doLogout() {
-    fetch("/api/auth/logout", { method: "POST" })
-      .catch(function () {
-        /* بی‌اهمیت */
-      })
-      .then(function () {
-        location.replace("/login.html");
-      });
+    var done = false;
+
+    function go() {
+      if (done) return;
+      done = true;
+      location.replace("/login.html");
+    }
+
+    try {
+      fetch("/api/auth/logout", { method: "POST" })
+        .catch(function () {
+          /* بی‌اهمیت */
+        })
+        .then(go);
+    } catch (error) {
+      /* بی‌اهمیت */
+    }
+
+    setTimeout(go, 1500);
   }
 
   document.getElementById("logoutBtn").addEventListener("click", doLogout);
