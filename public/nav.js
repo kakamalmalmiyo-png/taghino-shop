@@ -61,8 +61,11 @@
     "@keyframes tgCartBounce{0%,100%{transform:translateY(0) scale(1.06)}20%{transform:translateY(-7px) scale(1.12)}40%{transform:translateY(0) scale(1.06)}60%{transform:translateY(-4px) scale(1.1)}80%{transform:translateY(0) scale(1.06)}}",
     ".tg-nav-item:hover svg,.tg-nav-item:active svg,.tg-nav-item:focus-visible svg{animation:tgNavHop .55s ease-in-out 5}",
     "@keyframes tgNavHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}",
-    ".tg-cat-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
-    ".tg-cat-btn:hover{border-color:var(--accent);color:var(--accent)}",
+    ".tg-cat-fab{position:fixed;bottom:96px;left:14px;z-index:70;display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--line-strong);border-radius:50%;background:linear-gradient(140deg,var(--accent),var(--accent-2));color:var(--accent-ink);cursor:pointer;box-shadow:0 16px 34px -16px rgba(47,212,167,.95);transition:transform .2s ease,box-shadow .2s ease}",
+    ".tg-cat-fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 22px 40px -18px rgba(47,212,167,1)}",
+    ".tg-cat-fab:active{transform:scale(.95)}",
+    ".tg-cat-fab svg{width:26px;height:26px;display:block}",
+    "body.tg-locked .tg-cat-fab{pointer-events:none;opacity:.5}",
     ".tg-mega{position:fixed;inset:0;z-index:150;display:flex;justify-content:center;align-items:flex-start;padding:64px 12px 12px;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);animation:tgLbIn .18s ease both}",
     ".tg-mega[hidden]{display:none !important}",
     ".tg-mega-panel{display:flex;width:min(96vw,900px);max-height:78vh;border:1px solid var(--line-strong);border-radius:18px;background:var(--solid);overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.95)}",
@@ -283,17 +286,24 @@
   var categoryTree = null;
 
   function buildCategoryButton() {
-    var header = document.querySelector(".topbar") || document.querySelector("header");
-    if (!header || document.getElementById("tgCatBtn")) return;
+    if (document.getElementById("tgCatBtn")) return;
 
     var button = document.createElement("button");
     button.id = "tgCatBtn";
     button.type = "button";
-    button.className = "tg-cat-btn";
-    button.textContent = "☰ دسته‌بندی";
+    button.className = "tg-cat-fab";
+    button.title = "دسته‌بندی";
+    button.setAttribute("aria-label", "دسته‌بندی");
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="3" y="3" width="8" height="8" rx="2.6" fill="currentColor"/>' +
+      '<circle cx="17" cy="7" r="4" fill="currentColor"/>' +
+      '<circle cx="7" cy="17" r="4" fill="currentColor"/>' +
+      '<rect x="13" y="13" width="8" height="8" rx="2.6" fill="currentColor"/>' +
+      "</svg>";
     button.addEventListener("click", openMega);
 
-    header.insertBefore(button, header.firstChild);
+    document.body.appendChild(button);
   }
 
   function openMega() {
