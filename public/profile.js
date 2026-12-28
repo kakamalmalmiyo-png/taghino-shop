@@ -28,10 +28,19 @@
   var addressList = document.getElementById("addressList");
   var addressForm = document.getElementById("addressForm");
   var addressError = document.getElementById("addressError");
-  var provinceInput = document.getElementById("province");
-  var cityInput = document.getElementById("city");
-  var provinceList = document.getElementById("provinceList");
-  var cityList = document.getElementById("cityList");
+
+  var addressState = { province: "", city: "" };
+  var provinceBtn = document.getElementById("provinceBtn");
+  var cityBtn = document.getElementById("cityBtn");
+  var provinceValue = document.getElementById("provinceValue");
+  var cityValue = document.getElementById("cityValue");
+
+  var picker = document.getElementById("pfPicker");
+  var pickerTitle = document.getElementById("pfPickerTitle");
+  var pickerSearch = document.getElementById("pfPickerSearch");
+  var pickerList = document.getElementById("pfPickerList");
+  var pickerOptions = [];
+  var pickerCallback = null;
 
   var passwordSheet = document.getElementById("passwordSheet");
   var passwordError = document.getElementById("passwordError");
@@ -41,7 +50,9 @@
 
   /* قفل کردن صفحهٔ زیرین وقتی شیتی باز است */
   function syncLock() {
-    var open = document.querySelector(".pf-sheet:not([hidden])");
+    var open =
+      document.querySelector(".pf-sheet:not([hidden])") ||
+      document.querySelector(".pf-picker:not([hidden])");
     document.body.classList.toggle("tg-locked", Boolean(open));
   }
 
@@ -512,15 +523,106 @@
     })
     .then(function (data) {
       state.geo = data.provinces || [];
-      provinceList.innerHTML = state.geo
-        .map(function (p) {
-          return '<option value="' + esc(p.name) + '"></option>';
-        })
-        .join("");
     })
     .catch(function () {
       /* بی‌اهمیت */
     });
+
+  /* ---------------- انتخابگر جستجوپذیر ---------------- */
+
+  function renderPickerList(filter) {
+    var query = String(filter || "").trim();
+    var items = pickerOptions.filter(function (option) {
+      return !query || option.indexOf(query) !== -1;
+    });
+
+    if (!items.length) {
+      pickerList.innerHTML = '<div class="pf-empty">موردی پیدا نشد.</div>';
+      return;
+    }
+
+    pickerList.innerHTML = items
+      .map(function (option) {
+        return (
+          '<button type="button" class="pf-picker-item" data-value="' +
+          esc(option) +
+          '">' +
+          esc(option) +
+          "</button>"
+        );
+      })
+      .join("");
+  }
+
+  function openPicker(title, options, callback) {
+    pickerTitle.textContent = title;
+    pickerOptions = options.slice();
+    pickerCallback = callback;
+    pickerSearch.value = "";
+    renderPickerList("");
+    picker.hidden = false;
+    syncLock();
+    setTimeout(function () {
+      pickerSearch.focus();
+    }, 60);
+  }
+
+  function closePicker() {
+    picker.hidden = true;
+    pickerCallback = null;
+    syncLock();
+  }
+
+  pickerSearch.addEventListener("input", function () {
+    renderPickerList(pickerSearch.value);
+  });
+
+  pickerList.addEventListener("click", function (event) {
+    var value = event.target.getAttribute && event.target.getAttribute("data-value");
+    if (value === null || value === undefined) return;
+    if (pickerCallback) pickerCallback(value);
+    closePicker();
+  });
+
+  document.getElementById("pfPickerClose").addEventListener("click", closePicker);
+  document.querySelector(".pf-picker-backdrop").addEventListener("click", closePicker);
+
+  function citiesOf(provinceName) {
+    for (var i = 0; i < state.geo.length; i++) {
+      if (state.geo[i].name === provinceName) return state.geo[i].cities || [];
+    }
+    return [];
+  }
+
+  function setProvince(name) {
+    addressState.province = name || "";
+    provinceValue.textContent = name || "انتخاب استان";
+    addressState.city = "";
+    cityValue.textContent = "انتخاب شهر";
+  }
+
+  function setCity(name) {
+    addressState.city = name || "";
+    cityValue.textContent = name || "انتخاب شهر";
+  }
+
+  provinceBtn.addEventListener("click", function () {
+    openPicker(
+      "انتخاب استان",
+      state.geo.map(function (p) {
+        return p.name;
+      }),
+      setProvince
+    );
+  });
+
+  cityBtn.addEventListener("click", function () {
+    if (!addressState.province) {
+      toast("اول استان را انتخاب کنید.");
+      return;
+    }
+    openPicker("انتخاب شهر", citiesOf(addressState.province), setCity);
+  });
 
   /* ---------------- ویرایش اطلاعات ---------------- */
 
@@ -651,9 +753,8 @@
 
     if (address) {
       state.editingId = address.id;
-      provinceInput.value = address.province || "";
-      provinceInput.dispatchEvent(new Event("input"));
-      cityInput.value = address.city || "";
+      setProvince(address.province || "");
+      setCity(address.city || "");
       document.getElementById("street").value = address.street || "";
       document.getElementById("plaque").value = address.plaque || "";
       document.getElementById("floor").value = address.floor || "";
@@ -661,9 +762,9 @@
     } else {
       state.editingId = null;
       addressForm.reset();
+      setProvince("");
+      setCity("");
     }
-
-    provinceInput.focus();
   }
 
   document.getElementById("addAddressBtn").addEventListener("click", function () {
@@ -677,32 +778,13 @@
     addressError.hidden = true;
   });
 
-  provinceInput.addEventListener("input", function () {
-    var name = provinceInput.value.trim();
-    var found = null;
-    for (var i = 0; i < state.geo.length; i++) {
-      if (state.geo[i].name === name) {
-        found = state.geo[i];
-        break;
-      }
-    }
-    cityList.innerHTML = found
-      ? found.cities
-          .map(function (city) {
-            return '<option value="' + esc(city) + '"></option>';
-          })
-          .join("")
-      : "";
-    if (!found) cityInput.value = "";
-  });
-
   addressForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     addressError.hidden = true;
 
     var payload = {
-      province: provinceInput.value.trim(),
-      city: cityInput.value.trim(),
+      province: addressState.province,
+      city: addressState.city,
       street: document.getElementById("street").value.trim(),
       plaque: document.getElementById("plaque").value.trim(),
       floor: document.getElementById("floor").value.trim(),

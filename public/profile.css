@@ -470,6 +470,137 @@ select option {
   color: #eef2f7;
 }
 
+/* انتخابگر جستجوپذیر */
+.pf-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.pf-select-btn:hover {
+  border-color: var(--accent);
+}
+
+.pf-select-btn i {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+}
+
+.pf-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pf-picker[hidden] {
+  display: none !important;
+}
+
+.pf-picker-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.pf-picker-panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 72vh;
+  padding: 16px 16px 20px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--solid);
+  animation: pfSheetUp 0.26s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.pf-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pf-picker-head b {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pf-picker-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pf-picker-search {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.pf-picker-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.pf-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 52vh;
+}
+
+.pf-picker-item {
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.pf-picker-item:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* تقویم شمسی */
 .pf-date-input {
   display: flex;

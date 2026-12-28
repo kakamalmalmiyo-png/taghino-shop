@@ -151,17 +151,21 @@
           <div id="addressList" class="pf-addresses"></div>
 
           <form class="pf-form" id="addressForm" hidden>
-            <label class="pf-field">
+            <div class="pf-field">
               <span>استان</span>
-              <input id="province" list="provinceList" placeholder="جستجو کنید…" autocomplete="off" />
-              <datalist id="provinceList"></datalist>
-            </label>
+              <button type="button" class="pf-select-btn" id="provinceBtn">
+                <span id="provinceValue">انتخاب استان</span>
+                <i>▾</i>
+              </button>
+            </div>
 
-            <label class="pf-field">
+            <div class="pf-field">
               <span>شهر</span>
-              <input id="city" list="cityList" placeholder="جستجو کنید…" autocomplete="off" />
-              <datalist id="cityList"></datalist>
-            </label>
+              <button type="button" class="pf-select-btn" id="cityBtn">
+                <span id="cityValue">انتخاب شهر</span>
+                <i>▾</i>
+              </button>
+            </div>
 
             <label class="pf-field">
               <span>خیابان</span>
@@ -324,6 +328,19 @@
         <p class="pf-error" id="bannerError" hidden></p>
 
         <button class="pf-save" id="bannerAdd" type="button">افزودن بنر</button>
+      </div>
+    </div>
+
+    <!-- انتخابگر جستجوپذیر -->
+    <div class="pf-picker" id="pfPicker" hidden>
+      <div class="pf-picker-backdrop"></div>
+      <div class="pf-picker-panel">
+        <div class="pf-picker-head">
+          <b id="pfPickerTitle">انتخاب کنید</b>
+          <button class="pf-picker-close" id="pfPickerClose" type="button" aria-label="بستن">×</button>
+        </div>
+        <input class="pf-picker-search" id="pfPickerSearch" placeholder="جستجو…" autocomplete="off" />
+        <div class="pf-picker-list" id="pfPickerList"></div>
       </div>
     </div>
 
