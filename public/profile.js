@@ -201,6 +201,36 @@
     }, 2600);
   }
 
+  /* ---------------- راهنمای گام‌به‌گام ---------------- */
+
+  function switchTab(name) {
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle("is-active", tabs[i].getAttribute("data-tab") === name);
+    }
+    var panels = document.querySelectorAll(".pf-panel");
+    for (var j = 0; j < panels.length; j++) {
+      var active = panels[j].getAttribute("data-panel") === name;
+      panels[j].classList.toggle("is-active", active);
+      panels[j].hidden = !active;
+    }
+  }
+
+  function guide(element, text, ms) {
+    if (!element) return;
+
+    element.classList.add("pf-guide");
+
+    var tip = document.createElement("span");
+    tip.className = "pf-guide-tip";
+    tip.textContent = text;
+    element.appendChild(tip);
+
+    setTimeout(function () {
+      element.classList.remove("pf-guide");
+      if (tip.parentNode) tip.remove();
+    }, ms || 2600);
+  }
+
   function missingMessage(p) {
     if (!p) return "پروفایلت رو تکمیل کن";
     if (!p.fullName) return "نام نمایشی‌ات را وارد کن";
@@ -371,6 +401,15 @@
       state.profile = data.profile;
       state.account = data.account || null;
       render();
+
+      // راهنمایی رمز عبور وقتی از نوار پایین روی آدمک زده شده
+      var params = new URLSearchParams(location.search);
+      if (params.get("guide") === "password" && !(state.account && state.account.hasPassword)) {
+        switchTab("security");
+        setTimeout(function () {
+          guide(document.getElementById("changePasswordBtn"), "از اینجا رمزتو تعیین کن", 2800);
+        }, 400);
+      }
     } catch (error) {
       toast(error.message);
     }
@@ -485,6 +524,14 @@
       document.getElementById("editInfoBtn").hidden = false;
       render();
       toast("اطلاعات ذخیره شد.");
+
+      // راهنمایی به سمت ثبت آدرس
+      if (!state.profile.addresses || !state.profile.addresses.length) {
+        switchTab("addresses");
+        setTimeout(function () {
+          guide(document.getElementById("addAddressBtn"), "از اینجا آدرس ثبت کنید", 2800);
+        }, 350);
+      }
     } catch (error) {
       toast(error.message);
     }
@@ -707,10 +754,26 @@
 
   /* ---------------- حباب ---------------- */
 
+  var bubbleToggle = false;
+
   function showBubble() {
-    if (!state.profile || state.profile.completed) return;
-    bubble.textContent = missingMessage(state.profile);
+    if (!state.profile) return;
+
+    var account = state.account || {};
+    var needPassword = !account.hasPassword;
+    var incomplete = !state.profile.completed;
+
+    if (!incomplete && !needPassword) return;
+
+    if (needPassword && (!incomplete || bubbleToggle)) {
+      bubble.textContent = "برای ورود راحت‌تر رمز عبور ثبت کنید";
+    } else {
+      bubble.textContent = missingMessage(state.profile);
+    }
+
+    bubbleToggle = !bubbleToggle;
     bubble.hidden = false;
+
     setTimeout(function () {
       bubble.hidden = true;
     }, 4200);

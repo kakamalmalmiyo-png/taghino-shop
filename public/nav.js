@@ -123,6 +123,8 @@
   };
 
   var profileComplete = null;
+  var needPassword = false;
+  var bubbleToggle = false;
   var bubbleTimer = null;
 
   /* هر تغییری در سبد یا علاقه‌مندی، بلافاصله نشانگر پایین را به‌روز می‌کند */
@@ -172,10 +174,23 @@
 
   function showBubble() {
     var item = document.getElementById("tgNavProfile");
-    if (!item || profileComplete !== false) return;
+    if (!item) return;
+
+    var incomplete = profileComplete === false;
+    if (!incomplete && !needPassword) return;
+
     var bubble = item.querySelector(".tg-bubble");
     if (!bubble) return;
+
+    if (needPassword && (!incomplete || bubbleToggle)) {
+      bubble.textContent = "برای ورود راحت‌تر رمز عبور ثبت کنید";
+    } else {
+      bubble.textContent = "پروفایلت رو تکمیل کن";
+    }
+
+    bubbleToggle = !bubbleToggle;
     bubble.hidden = false;
+
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () {
       bubble.hidden = true;
@@ -190,10 +205,19 @@
       })
       .then(function (data) {
         if (!data || !data.ok) return;
+
         profileComplete = Boolean(data.profile && data.profile.completed);
+        needPassword = !(data.account && data.account.hasPassword);
+
         var item = document.getElementById("tgNavProfile");
         if (!item) return;
-        if (profileComplete) {
+
+        item.setAttribute(
+          "href",
+          needPassword ? "/profile.html?guide=password" : "/profile.html"
+        );
+
+        if (profileComplete && !needPassword) {
           item.classList.remove("needs");
           var bubble = item.querySelector(".tg-bubble");
           if (bubble) bubble.hidden = true;
