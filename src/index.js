@@ -639,6 +639,11 @@ export default {
       if (!session) return json({ ok: false, error: "unauthorized" }, 401);
       const profile = await getProfile(env, session.userKey);
       const user = await currentUser(request, env);
+
+      // ایمیل حساب (گوگل یا ایمیل) همیشه در پروفایل نمایش داده می‌شود
+      if (user && user.email && !profile.email) profile.email = user.email;
+      if (user && user.mobile && !profile.phone) profile.phone = user.mobile;
+
       return json({ ok: true, profile, account: user });
     }
 

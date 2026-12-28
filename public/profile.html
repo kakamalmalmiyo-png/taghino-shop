@@ -20,7 +20,7 @@
 
     <main class="pf-main">
       <section class="pf-hero">
-        <div class="avatar-wrap">
+        <div class="avatar-wrap is-active">
           <div class="bubble" id="bubble" hidden>پروفایلت رو تکمیل کن</div>
           <svg class="avatar" id="avatar" viewBox="0 0 200 200" aria-hidden="true">
             <rect x="10" y="10" width="180" height="180" rx="34" fill="#4aa3e8" />
@@ -211,6 +211,15 @@
         <div class="pf-card">
           <h2 class="pf-section-title">مدیریت حساب</h2>
 
+          <button class="pf-action" id="bannersBtn" type="button">
+            <span class="pf-action-icon">🖼</span>
+            <span class="pf-action-text">
+              <b>مدیریت بنرها</b>
+              <small>تصویر و مسیر کلیک هر بنر</small>
+            </span>
+            <span class="pf-action-arrow">‹</span>
+          </button>
+
           <div class="pf-action is-static">
             <span class="pf-action-icon">🔗</span>
             <span class="pf-action-text">
@@ -281,6 +290,37 @@
           <button class="pf-save" id="festSave" type="button">ذخیره و فعال‌سازی</button>
           <button class="pf-cancel" id="festStop" type="button">لغو جشنواره</button>
         </div>
+      </div>
+    </div>
+
+    <!-- شیت مدیریت بنرها -->
+    <div class="pf-sheet" id="bannersSheet" hidden>
+      <div class="pf-sheet-card">
+        <div class="pf-sheet-head">
+          <h2>مدیریت بنرها</h2>
+          <button class="pf-sheet-close" id="bannersClose" type="button">×</button>
+        </div>
+
+        <div id="bannerList" class="pf-banners"></div>
+
+        <label class="pf-field">
+          <span>تصویر بنر (خودکار فشرده می‌شود)</span>
+          <input id="bannerFile" type="file" accept="image/*" />
+        </label>
+
+        <label class="pf-field">
+          <span>عنوان (اختیاری)</span>
+          <input id="bannerTitle" placeholder="مثلاً جشنواره پارچه" />
+        </label>
+
+        <label class="pf-field">
+          <span>مسیر کلیک</span>
+          <input id="bannerLink" dir="ltr" placeholder="#/product/tg-sample-crp" />
+        </label>
+
+        <p class="pf-error" id="bannerError" hidden></p>
+
+        <button class="pf-save" id="bannerAdd" type="button">افزودن بنر</button>
       </div>
     </div>
 
