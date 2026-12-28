@@ -512,6 +512,30 @@ export default {
       return json({ items: PRODUCTS });
     }
 
+    /* ---------------- بازنشانی کامل (فقط با توکن) ---------------- */
+
+    if (path === "/api/admin/reset" && method === "POST") {
+      const provided = request.headers.get("x-reset-token") || "";
+      if (!env.RESET_TOKEN || provided !== env.RESET_TOKEN) {
+        return json({ ok: false, error: "forbidden" }, 403);
+      }
+
+      let deleted = 0;
+      let cursor = undefined;
+
+      for (;;) {
+        const page = await env.SHOP_KV.list({ cursor });
+        for (const key of page.keys) {
+          await env.SHOP_KV.delete(key.name);
+          deleted++;
+        }
+        if (page.list_complete) break;
+        cursor = page.cursor;
+      }
+
+      return json({ ok: true, deleted });
+    }
+
     /* ---------------- سفارش‌ها و پیام‌ها ---------------- */
 
     if (path === "/api/me/orders" && method === "GET") {
