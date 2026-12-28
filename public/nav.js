@@ -31,7 +31,10 @@
     "@keyframes tgLbIn{from{opacity:0}}",
     ".tg-lightbox .tg-lb-view{width:min(92vw,900px);height:min(78vh,700px);border-radius:16px;background-size:cover;background-position:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}",
     ".tg-lightbox img.tg-lb-view{object-fit:contain;background:#000}",
-    ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}"
+    ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
+    "#view-favorites .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
+    ".tg-clear-fav{padding:7px 14px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
+    ".tg-clear-fav:hover{background:color-mix(in srgb,var(--danger) 18%,transparent);transform:translateY(-1px)}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -208,9 +211,34 @@
     }
   });
 
+  function buildFavoritesClear() {
+    var head = document.querySelector("#view-favorites .section-head");
+    if (!head || document.getElementById("tgClearFavorites")) return;
+
+    var button = document.createElement("button");
+    button.id = "tgClearFavorites";
+    button.type = "button";
+    button.className = "tg-clear-fav";
+    button.textContent = "پاک کردن لیست";
+
+    button.addEventListener("click", function () {
+      if (!window.confirm("همهٔ علاقه‌مندی‌ها پاک شوند؟")) return;
+      fetch("/api/me/favorites", { method: "DELETE" })
+        .then(function () {
+          location.reload();
+        })
+        .catch(function () {
+          /* بی‌اهمیت */
+        });
+    });
+
+    head.appendChild(button);
+  }
+
   function boot() {
     buildNav();
     buildLogout();
+    buildFavoritesClear();
     checkProfile();
   }
 
@@ -223,6 +251,7 @@
   var observer = new MutationObserver(function () {
     buildNav();
     buildLogout();
+    buildFavoritesClear();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 })();

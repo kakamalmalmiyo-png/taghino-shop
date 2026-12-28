@@ -727,6 +727,13 @@ export default {
       return json({ items: ids.map(byId).filter(Boolean) });
     }
 
+    if (path === "/api/me/favorites" && method === "DELETE") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      await writeState(env, "favorites:" + session.userKey, []);
+      return json({ ok: true, count: 0 });
+    }
+
     const favMatch = path.match(/^\/api\/me\/favorites\/([^/]+)$/);
     if (favMatch) {
       const session = await sessionOf(request, env);
