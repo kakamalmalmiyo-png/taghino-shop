@@ -51,6 +51,139 @@
     lockObserver.observe(sheetNodes[s], { attributes: true, attributeFilter: ["hidden"] });
   }
 
+  /* ---------------- تاریخ شمسی ---------------- */
+
+  var JALALI_MONTHS = [
+    "فروردین",
+    "اردیبهشت",
+    "خرداد",
+    "تیر",
+    "مرداد",
+    "شهریور",
+    "مهر",
+    "آبان",
+    "آذر",
+    "دی",
+    "بهمن",
+    "اسفند"
+  ];
+
+  function gregorianToJalali(gy, gm, gd) {
+    var gDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    var jy = gy <= 1600 ? 0 : 979;
+    gy -= gy <= 1600 ? 621 : 1600;
+    var gy2 = gm > 2 ? gy + 1 : gy;
+    var days =
+      365 * gy +
+      Math.floor((gy2 + 3) / 4) -
+      Math.floor((gy2 + 99) / 100) +
+      Math.floor((gy2 + 399) / 400) -
+      80 +
+      gd +
+      gDays[gm - 1];
+    jy += 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) {
+      jy += Math.floor((days - 1) / 365);
+      days = (days - 1) % 365;
+    }
+    var jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    var jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return { jy: jy, jm: jm, jd: jd };
+  }
+
+  function jalaliToGregorian(jy, jm, jd) {
+    var gy = jy > 979 ? 1600 : 621;
+    jy -= jy > 979 ? 979 : 0;
+    var days =
+      365 * jy +
+      Math.floor(jy / 33) * 8 +
+      Math.floor(((jy % 33) + 3) / 4) +
+      78 +
+      jd +
+      (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+    gy += 400 * Math.floor(days / 146097);
+    days %= 146097;
+    if (days > 36524) {
+      gy += 100 * Math.floor(--days / 36524);
+      days %= 36524;
+      if (days >= 365) days++;
+    }
+    gy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) {
+      gy += Math.floor((days - 1) / 365);
+      days = (days - 1) % 365;
+    }
+    var gd = days + 1;
+    var leap = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+    var monthDays = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var gm = 1;
+    for (; gm <= 12 && gd > monthDays[gm]; gm++) gd -= monthDays[gm];
+    return { gy: gy, gm: gm, gd: gd };
+  }
+
+  function buildDateSelects() {
+    var day = document.getElementById("birthDay");
+    var month = document.getElementById("birthMonth");
+    var year = document.getElementById("birthYear");
+    if (!day || day.options.length) return;
+
+    for (var d = 1; d <= 31; d++) day.appendChild(new Option(String(d), String(d)));
+    for (var m = 0; m < 12; m++) month.appendChild(new Option(JALALI_MONTHS[m], String(m + 1)));
+
+    var now = new Date();
+    var today = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    for (var y = today.jy; y >= today.jy - 100; y--) {
+      year.appendChild(new Option(String(y), String(y)));
+    }
+  }
+
+  function setBirthDate(iso) {
+    var day = document.getElementById("birthDay");
+    var month = document.getElementById("birthMonth");
+    var year = document.getElementById("birthYear");
+    if (!day) return;
+
+    if (!iso) {
+      day.value = "1";
+      month.value = "1";
+      year.value = "";
+      return;
+    }
+
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return;
+
+    var j = gregorianToJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    day.value = String(j.jd);
+    month.value = String(j.jm);
+    year.value = String(j.jy);
+  }
+
+  function readBirthDate() {
+    var day = Number(document.getElementById("birthDay").value);
+    var month = Number(document.getElementById("birthMonth").value);
+    var year = Number(document.getElementById("birthYear").value);
+    if (!year || !month || !day) return "";
+
+    var g = jalaliToGregorian(year, month, day);
+    var pad = function (n) {
+      return String(n).padStart(2, "0");
+    };
+    return g.gy + "-" + pad(g.gm) + "-" + pad(g.gd);
+  }
+
+  function formatJalali(iso) {
+    if (!iso) return "—";
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "—";
+    var j = gregorianToJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    return j.jd + " " + JALALI_MONTHS[j.jm - 1] + " " + j.jy;
+  }
+
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -140,7 +273,7 @@
     document.getElementById("rowFullName").textContent = p.fullName || "—";
     document.getElementById("rowUsername").textContent = p.username || "—";
     document.getElementById("rowNationalId").textContent = p.nationalId || "—";
-    document.getElementById("rowBirthDate").textContent = p.birthDate || "—";
+    document.getElementById("rowBirthDate").textContent = formatJalali(p.birthDate);
     document.getElementById("rowPhone").textContent = p.phone || a.mobile || "—";
     document.getElementById("rowEmail").textContent = p.email || a.email || "—";
 
@@ -150,7 +283,8 @@
     fullNameInput.value = p.fullName || "";
     usernameInput.value = p.username || "";
     document.getElementById("nationalId").value = p.nationalId || "";
-    document.getElementById("birthDate").value = p.birthDate || "";
+    buildDateSelects();
+    setBirthDate(p.birthDate);
     document.getElementById("phone").value = p.phone || a.mobile || "";
 
     var emailInput = document.getElementById("email");
@@ -335,7 +469,7 @@
       fullName: fullNameInput.value.trim(),
       username: usernameInput.value.trim(),
       nationalId: document.getElementById("nationalId").value.trim(),
-      birthDate: document.getElementById("birthDate").value
+      birthDate: readBirthDate()
     };
 
     var unchanged = state.profile && payload.username === (state.profile.username || "");
