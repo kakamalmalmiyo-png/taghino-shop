@@ -69,6 +69,21 @@
   var profileComplete = null;
   var bubbleTimer = null;
 
+  /* هر تغییری در سبد یا علاقه‌مندی، بلافاصله نشانگر پایین را به‌روز می‌کند */
+  var nativeFetch = window.fetch;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var method = (init && init.method) || (input && input.method) || "GET";
+
+    return nativeFetch.apply(this, arguments).then(function (response) {
+      if (method !== "GET") {
+        if (url.indexOf("/api/me/cart") !== -1) setTimeout(checkCart, 120);
+        if (url.indexOf("/api/me/favorites") !== -1) setTimeout(checkCart, 120);
+      }
+      return response;
+    });
+  };
+
   function buildNav() {
     if (document.getElementById("tgNav")) return;
 
