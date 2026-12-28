@@ -85,9 +85,21 @@
           <input name="fullName" type="text" autocomplete="name" />
         </label>
 
+        <div class="mode-toggle" id="loginMode">
+          <button type="button" class="is-active" data-mode="mobile">موبایل</button>
+          <button type="button" data-mode="username">نام کاربری</button>
+        </div>
+
         <label class="field">
-          <span>شماره موبایل</span>
-          <input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxxx" required />
+          <span id="identifierLabel">شماره موبایل</span>
+          <input
+            id="identifier"
+            name="identifier"
+            type="text"
+            autocomplete="username"
+            placeholder="09xxxxxxxxx"
+            required
+          />
         </label>
 
         <label class="field">

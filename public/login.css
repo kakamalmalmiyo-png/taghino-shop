@@ -374,6 +374,34 @@ body {
   cursor: pointer;
 }
 
+.mode-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(240, 194, 106, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mode-toggle button {
+  flex: 1;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.mode-toggle button.is-active {
+  background: linear-gradient(180deg, #ffe3a1, var(--gold));
+  color: #3a2405;
+  font-weight: 700;
+}
+
 .field {
   display: flex;
   flex-direction: column;

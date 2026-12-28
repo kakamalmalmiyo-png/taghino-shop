@@ -74,11 +74,54 @@
     submitBtn.textContent = isRegister ? "ثبت نام" : "ورود";
     switchMode.textContent = isRegister ? "قبلاً ثبت نام کرده‌ام" : "ثبت نام کنید";
     formError.hidden = true;
+
+    // انتخاب موبایل/نام کاربری فقط در حالت ورود معنا دارد
+    var modeBox = document.getElementById("loginMode");
+    if (modeBox) modeBox.hidden = isRegister;
+    if (isRegister) applyMode("mobile");
+
     sheet.hidden = false;
   }
 
   function closeSheet() {
     sheet.hidden = true;
+  }
+
+  /* ---------------- انتخاب موبایل یا نام کاربری ---------------- */
+
+  var loginMode = "mobile";
+  var modeButtons = document.querySelectorAll("#loginMode button");
+
+  function applyMode(mode) {
+    loginMode = mode;
+
+    for (var i = 0; i < modeButtons.length; i++) {
+      modeButtons[i].classList.toggle(
+        "is-active",
+        modeButtons[i].getAttribute("data-mode") === mode
+      );
+    }
+
+    var input = document.getElementById("identifier");
+    var label = document.getElementById("identifierLabel");
+
+    if (mode === "username") {
+      label.textContent = "نام کاربری";
+      input.placeholder = "mohsen_rz";
+      input.setAttribute("inputmode", "text");
+      input.setAttribute("dir", "ltr");
+    } else {
+      label.textContent = "شماره موبایل";
+      input.placeholder = "09xxxxxxxxx";
+      input.setAttribute("inputmode", "numeric");
+      input.setAttribute("dir", "ltr");
+    }
+  }
+
+  for (var m = 0; m < modeButtons.length; m++) {
+    modeButtons[m].addEventListener("click", function (event) {
+      applyMode(event.currentTarget.getAttribute("data-mode"));
+    });
   }
 
   document.getElementById("passBtn").addEventListener("click", function () {
@@ -104,10 +147,15 @@
     formError.hidden = true;
 
     var data = new FormData(form);
-    var payload = {
-      mobile: String(data.get("mobile") || "").trim(),
-      password: String(data.get("password") || "")
-    };
+    var identifier = String(data.get("identifier") || "").trim();
+    var password = String(data.get("password") || "");
+
+    // ثبت‌نام همیشه با شماره موبایل است؛ ورود می‌تواند موبایل یا نام کاربری باشد
+    var payload =
+      mode === "register"
+        ? { mobile: identifier, password: password }
+        : { identifier: identifier, password: password };
+
     if (mode === "register") payload.fullName = String(data.get("fullName") || "").trim();
 
     submitBtn.disabled = true;

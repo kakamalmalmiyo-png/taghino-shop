@@ -330,19 +330,50 @@ export default {
     /* ورود */
     if (path === "/api/auth/login" && method === "POST") {
       const body = await request.json().catch(() => ({}));
-      const mobile = normalizeMobile(body.mobile);
+      const identifier = String(body.identifier || body.mobile || body.username || "").trim();
       const password = String(body.password || "");
 
-      const raw = await env.SHOP_KV.get("user:" + mobile);
-      if (!raw) return json({ ok: false, error: "کاربری با این شماره پیدا نشد." }, 401);
+      if (!identifier) {
+        return json({ ok: false, error: "شماره موبایل یا نام کاربری را وارد کنید." }, 400);
+      }
+
+      let userKey = "";
+      const looksLikeUsername = /^[A-Za-z0-9_]{4,24}$/.test(identifier) && /[A-Za-z_]/.test(identifier);
+
+      if (looksLikeUsername) {
+        const mapped = await env.SHOP_KV.get("username:" + identifier);
+        if (mapped) userKey = mapped;
+      } else {
+        const mobile = normalizeMobile(identifier);
+        if (mobile) userKey = "user:" + mobile;
+      }
+
+      if (!userKey) {
+        return json({ ok: false, error: "کاربری با این مشخصات پیدا نشد." }, 401);
+      }
+
+      const raw = await env.SHOP_KV.get(userKey);
+      if (!raw) return json({ ok: false, error: "کاربری با این مشخصات پیدا نشد." }, 401);
 
       const user = JSON.parse(raw);
+
+      if (!user.hash) {
+        return json(
+          { ok: false, error: "برای این حساب رمزی تعیین نشده است. با گوگل وارد شوید." },
+          401
+        );
+      }
+
       const hash = await hashPassword(password, user.salt);
       if (hash !== user.hash) return json({ ok: false, error: "رمز عبور اشتباه است." }, 401);
 
-      const token = await createSession(env, user, "user:" + mobile);
+      const token = await createSession(env, user, userKey);
       return json(
-        { ok: true, token, user: { id: user.id, mobile: user.mobile, fullName: user.fullName } },
+        {
+          ok: true,
+          token,
+          user: { id: user.id, mobile: user.mobile || "", email: user.email || "", fullName: user.fullName || "" }
+        },
         200,
         { "set-cookie": sessionCookie(token) }
       );
