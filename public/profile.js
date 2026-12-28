@@ -804,7 +804,9 @@
     );
   }
 
-  document.getElementById("settingsBtn").addEventListener("click", function () {
+  var settingsBtn = document.getElementById("settingsBtn");
+
+  if (settingsBtn) settingsBtn.addEventListener("click", function () {
     festError.hidden = true;
     settingsSheet.hidden = false;
 
