@@ -293,8 +293,17 @@ export default {
       if (password.length < 6) {
         return json({ ok: false, error: "رمز عبور باید حداقل ۶ نویسه باشد." }, 400);
       }
-      if (await env.SHOP_KV.get("user:" + mobile)) {
-        return json({ ok: false, error: "این شماره قبلاً ثبت شده است." }, 409);
+      const existingUser = await env.SHOP_KV.get("user:" + mobile);
+      const existingPhone = await env.SHOP_KV.get("phone:" + mobile);
+
+      if (existingUser || existingPhone) {
+        return json(
+          {
+            ok: false,
+            error: "این شماره قبلاً ثبت شده است. لطفاً از قسمت ورود استفاده کنید."
+          },
+          409
+        );
       }
 
       const salt = randomId(16);
@@ -308,6 +317,7 @@ export default {
         createdAt: new Date().toISOString()
       };
       await env.SHOP_KV.put("user:" + mobile, JSON.stringify(user));
+      await env.SHOP_KV.put("phone:" + mobile, "user:" + mobile);
 
       const token = await createSession(env, user, "user:" + mobile);
       return json(
@@ -405,6 +415,11 @@ export default {
       const email = String(info.email || "").toLowerCase();
       if (!email) return Response.redirect(failUrl, 302);
 
+      const reservedBy = await env.SHOP_KV.get("email:" + email);
+      if (reservedBy && reservedBy !== "emailuser:" + email) {
+        return Response.redirect(new URL("/login.html?error=email_used", url).toString(), 302);
+      }
+
       let userRaw = await env.SHOP_KV.get("emailuser:" + email);
       let user;
       if (userRaw) {
@@ -420,6 +435,8 @@ export default {
         };
         await env.SHOP_KV.put("emailuser:" + email, JSON.stringify(user));
       }
+
+      await env.SHOP_KV.put("email:" + email, "emailuser:" + email);
 
       const token = await createSession(env, user, "emailuser:" + email);
       const profile = await getProfile(env, "emailuser:" + email);
@@ -766,12 +783,47 @@ export default {
         await env.SHOP_KV.put("username:" + username, session.userKey);
       }
 
+      // شمارهٔ تماس در هر حسابی که ثبت شود، برای ثبت‌نام‌های بعدی قفل می‌شود
+      if (phone) {
+        const digits = normalizeMobile(phone);
+        const currentDigits = normalizeMobile(profile.phone);
+
+        if (digits && digits !== currentDigits) {
+          const takenBy = await env.SHOP_KV.get("phone:" + digits);
+          if (takenBy && takenBy !== session.userKey) {
+            return json(
+              {
+                ok: false,
+                error: "این شماره قبلاً برای حساب دیگری ثبت شده است."
+              },
+              409
+            );
+          }
+          if (currentDigits) await env.SHOP_KV.delete("phone:" + currentDigits);
+          await env.SHOP_KV.put("phone:" + digits, session.userKey);
+        }
+      }
+
       if (fullName) profile.fullName = fullName;
       if (username) profile.username = username;
       if (phone) profile.phone = phone;
       // ایمیل حساب گوگل یا ایمیل، شناسهٔ ورود است و قابل تغییر نیست
       const emailLocked = session.userKey.indexOf("emailuser:") === 0;
-      if (email && !emailLocked) profile.email = email;
+
+      if (email && !emailLocked) {
+        const takenEmail = await env.SHOP_KV.get("email:" + email);
+        if (takenEmail && takenEmail !== session.userKey) {
+          return json(
+            { ok: false, error: "این ایمیل قبلاً برای حساب دیگری ثبت شده است." },
+            409
+          );
+        }
+        if (profile.email && profile.email !== email) {
+          await env.SHOP_KV.delete("email:" + profile.email);
+        }
+        await env.SHOP_KV.put("email:" + email, session.userKey);
+        profile.email = email;
+      }
       if (firstName) profile.firstName = firstName;
       if (lastName) profile.lastName = lastName;
       if (nationalId) profile.nationalId = nationalId;
