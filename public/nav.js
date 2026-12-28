@@ -40,7 +40,12 @@
     "@keyframes tgLbIn{from{opacity:0}}",
     ".tg-lightbox .tg-lb-view{width:min(92vw,900px);height:min(78vh,700px);border-radius:16px;background-size:cover;background-position:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}",
     ".tg-lightbox img.tg-lb-view{object-fit:contain;background:#000}",
-    ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
+    ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer;z-index:3}",
+    ".tg-lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}",
+    ".tg-lb-nav:hover{background:rgba(255,255,255,.2)}",
+    ".tg-lb-prev{left:14px}",
+    ".tg-lb-next{right:14px}",
+    ".tg-lb-count{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;padding:4px 14px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;direction:ltr}",
     "#view-favorites .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
     ".tg-clear-fav{padding:7px 14px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
     ".tg-clear-fav:hover{background:color-mix(in srgb,var(--danger) 18%,transparent);transform:translateY(-1px)}",
@@ -196,20 +201,18 @@
     var existing = document.querySelector(".tg-lightbox");
     if (existing) existing.remove();
 
+    var gallery = node.closest ? node.closest(".gallery") : null;
+    var items = gallery
+      ? Array.prototype.slice.call(gallery.querySelectorAll(".gallery-img"))
+      : [node];
+    var index = items.indexOf(node);
+    if (index < 0) index = 0;
+
     var box = document.createElement("div");
     box.className = "tg-lightbox";
 
-    var view;
-    if (node.tagName === "IMG") {
-      view = document.createElement("img");
-      view.className = "tg-lb-view";
-      view.src = node.currentSrc || node.src;
-      view.alt = node.alt || "";
-    } else {
-      view = document.createElement("div");
-      view.className = "tg-lb-view";
-      view.style.backgroundImage = node.style.backgroundImage;
-    }
+    var view = document.createElement("div");
+    view.className = "tg-lb-view";
 
     var close = document.createElement("button");
     close.className = "tg-lb-close";
@@ -217,18 +220,103 @@
     close.textContent = "×";
     close.setAttribute("aria-label", "بستن");
 
-    box.appendChild(view);
-    box.appendChild(close);
-    document.body.appendChild(box);
+    var prev = document.createElement("button");
+    prev.className = "tg-lb-nav tg-lb-prev";
+    prev.type = "button";
+    prev.textContent = "‹";
+    prev.setAttribute("aria-label", "تصویر قبلی");
+
+    var next = document.createElement("button");
+    next.className = "tg-lb-nav tg-lb-next";
+    next.type = "button";
+    next.textContent = "›";
+    next.setAttribute("aria-label", "تصویر بعدی");
+
+    var counter = document.createElement("span");
+    counter.className = "tg-lb-count";
+
+    function paint() {
+      var current = items[index];
+      view.innerHTML = "";
+      view.style.backgroundImage = "";
+
+      if (current.tagName === "IMG") {
+        var img = document.createElement("img");
+        img.src = current.currentSrc || current.src;
+        img.alt = current.alt || "";
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "contain";
+        img.style.display = "block";
+        view.appendChild(img);
+      } else {
+        view.style.backgroundImage = current.style.backgroundImage;
+        view.style.backgroundSize = "cover";
+        view.style.backgroundPosition = "center";
+      }
+
+      counter.textContent = index + 1 + " / " + items.length;
+      var many = items.length > 1;
+      prev.style.display = many ? "grid" : "none";
+      next.style.display = many ? "grid" : "none";
+      counter.style.display = many ? "block" : "none";
+    }
+
+    function go(step) {
+      if (items.length < 2) return;
+      index = (index + step + items.length) % items.length;
+      paint();
+    }
 
     function shut() {
       box.remove();
     }
 
+    prev.addEventListener("click", function (event) {
+      event.stopPropagation();
+      go(-1);
+    });
+
+    next.addEventListener("click", function (event) {
+      event.stopPropagation();
+      go(1);
+    });
+
     close.addEventListener("click", shut);
+
     box.addEventListener("click", function (event) {
       if (event.target === box) shut();
     });
+
+    var startX = null;
+    box.addEventListener("touchstart", function (event) {
+      startX = event.touches[0].clientX;
+    });
+    box.addEventListener("touchend", function (event) {
+      if (startX === null) return;
+      var delta = event.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(delta) > 45) go(delta > 0 ? -1 : 1);
+    });
+
+    document.addEventListener("keydown", function onKey(event) {
+      if (!document.body.contains(box)) {
+        document.removeEventListener("keydown", onKey);
+        return;
+      }
+      if (event.key === "ArrowLeft") go(1);
+      if (event.key === "ArrowRight") go(-1);
+      if (event.key === "Escape") shut();
+    });
+
+    box.appendChild(view);
+    box.appendChild(prev);
+    box.appendChild(next);
+    box.appendChild(counter);
+    box.appendChild(close);
+    document.body.appendChild(box);
+
+    paint();
   }
 
   document.addEventListener("click", function (event) {
