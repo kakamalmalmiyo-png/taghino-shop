@@ -46,8 +46,10 @@
     ".tg-lb-prev{left:14px}",
     ".tg-lb-next{right:14px}",
     ".tg-lb-count{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;padding:4px 14px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;direction:ltr}",
-    "body.tg-locked{overflow:hidden !important;overscroll-behavior:none}",
-    "body.tg-locked .topbar{pointer-events:none}",
+    "html.tg-locked,body.tg-locked{overflow:hidden !important;overscroll-behavior:none;touch-action:none}",
+    "html.tg-locked .topbar,body.tg-locked .topbar{pointer-events:none}",
+    "html.tg-locked .tg-nav,body.tg-locked .tg-nav{pointer-events:none}",
+    ".sheet-overlay,.tg-lightbox,.tg-modal{touch-action:auto}",
     "#view-favorites .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
     ".tg-clear-fav{padding:7px 14px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
     ".tg-clear-fav:hover{background:color-mix(in srgb,var(--danger) 18%,transparent);transform:translateY(-1px)}",
@@ -202,10 +204,16 @@
   function syncLock() {
     var open =
       document.querySelector(".sheet-overlay.is-open") ||
+      document.querySelector(".sheet-overlay:not([hidden])") ||
       document.querySelector(".tg-lightbox") ||
       document.querySelector(".tg-modal");
-    document.body.classList.toggle("tg-locked", Boolean(open));
+
+    var locked = Boolean(open);
+    document.body.classList.toggle("tg-locked", locked);
+    document.documentElement.classList.toggle("tg-locked", locked);
   }
+
+  setInterval(syncLock, 250);
 
   function openLightbox(node) {
     var existing = document.querySelector(".tg-lightbox");
@@ -428,5 +436,10 @@
     buildFavoritesClear();
     syncLock();
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "hidden", "style"]
+  });
 })();
