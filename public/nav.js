@@ -34,7 +34,13 @@
     ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
     "#view-favorites .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
     ".tg-clear-fav{padding:7px 14px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:0.18s ease}",
-    ".tg-clear-fav:hover{background:color-mix(in srgb,var(--danger) 18%,transparent);transform:translateY(-1px)}"
+    ".tg-clear-fav:hover{background:color-mix(in srgb,var(--danger) 18%,transparent);transform:translateY(-1px)}",
+    ".topbar .tabs{display:none !important}",
+    ".tg-nav-item.has-items{color:#2fd4a7}",
+    ".tg-nav-item.has-items svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(47,212,167,.75));transform:translateY(-1px) scale(1.06)}",
+    ".tg-nav-badge{position:absolute;top:0;inset-inline-end:16%;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:linear-gradient(140deg,#ff5d8f,#ff3b6b);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.55)}",
+    ".tg-nav-item.is-bouncing svg{animation:tgCartBounce 1.5s ease-in-out}",
+    "@keyframes tgCartBounce{0%,100%{transform:translateY(0) scale(1.06)}20%{transform:translateY(-7px) scale(1.12)}40%{transform:translateY(0) scale(1.06)}60%{transform:translateY(-4px) scale(1.1)}80%{transform:translateY(0) scale(1.06)}}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -62,7 +68,7 @@
     nav.className = "tg-nav";
     nav.innerHTML =
       '<a class="tg-nav-item" href="/">' + ICONS.shop + "<span>فروشگاه</span></a>" +
-      '<a class="tg-nav-item" href="/#/cart">' + ICONS.cart + "<span>سبد</span></a>" +
+      '<a class="tg-nav-item" id="tgNavCart" href="/#/cart">' + ICONS.cart + "<span>سبد</span></a>" +
       '<a class="tg-nav-item" href="/#/favorites">' + ICONS.heart + "<span>علاقه‌مندی</span></a>" +
       '<a class="tg-nav-item" href="/#/compare">' + ICONS.compare + "<span>مقایسه</span></a>" +
       '<a class="tg-nav-item tg-nav-profile" id="tgNavProfile" href="/profile.html">' +
@@ -211,6 +217,47 @@
     }
   });
 
+  function checkCart() {
+    fetch("/api/me", { headers: { accept: "application/json" } })
+      .then(function (response) {
+        if (response.status === 401) return null;
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+        var item = document.getElementById("tgNavCart");
+        if (!item) return;
+
+        var count = Number(data.cartCount) || 0;
+        var badge = item.querySelector(".tg-nav-badge");
+
+        if (count > 0) {
+          item.classList.add("has-items");
+          if (!badge) {
+            badge = document.createElement("b");
+            badge.className = "tg-nav-badge";
+            item.appendChild(badge);
+          }
+          badge.textContent = count > 99 ? "99+" : String(count);
+        } else {
+          item.classList.remove("has-items");
+          if (badge) badge.remove();
+        }
+      })
+      .catch(function () {
+        /* بی‌اهمیت */
+      });
+  }
+
+  function bounceCart() {
+    var item = document.getElementById("tgNavCart");
+    if (!item || !item.classList.contains("has-items")) return;
+    item.classList.add("is-bouncing");
+    setTimeout(function () {
+      item.classList.remove("is-bouncing");
+    }, 1600);
+  }
+
   function buildFavoritesClear() {
     var head = document.querySelector("#view-favorites .section-head");
     if (!head || document.getElementById("tgClearFavorites")) return;
@@ -240,6 +287,9 @@
     buildLogout();
     buildFavoritesClear();
     checkProfile();
+    checkCart();
+    setInterval(checkCart, 15000);
+    setInterval(bounceCart, 20000);
   }
 
   if (document.readyState === "loading") {
