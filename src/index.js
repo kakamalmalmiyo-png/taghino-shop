@@ -496,9 +496,13 @@ export default {
     /* ---------------- وضعیت کاربر ---------------- */
 
     if (path === "/api/me" && method === "GET") {
-      const favorites = await readState(env, "favorites", []);
-      const compare = await readState(env, "compare", []);
-      const cart = await readState(env, "cart", []);
+      const session = await sessionOf(request, env);
+      if (!session) {
+        return json({ favorites: [], compare: [], cartCount: 0, maxCompare: MAX_COMPARE });
+      }
+      const favorites = await readState(env, "favorites:" + session.userKey, []);
+      const compare = await readState(env, "compare:" + session.userKey, []);
+      const cart = await readState(env, "cart:" + session.userKey, []);
       return json({ favorites, compare, cartCount: cart.length, maxCompare: MAX_COMPARE });
     }
 
@@ -717,15 +721,19 @@ export default {
     /* ---------------- علاقه‌مندی ---------------- */
 
     if (path === "/api/me/favorites" && method === "GET") {
-      const ids = await readState(env, "favorites", []);
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const ids = await readState(env, "favorites:" + session.userKey, []);
       return json({ items: ids.map(byId).filter(Boolean) });
     }
 
     const favMatch = path.match(/^\/api\/me\/favorites\/([^/]+)$/);
     if (favMatch) {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
       const id = decodeURIComponent(favMatch[1]);
       if (!byId(id)) return json({ ok: false, error: "محصول یافت نشد." }, 404);
-      let ids = await readState(env, "favorites", []);
+      let ids = await readState(env, "favorites:" + session.userKey, []);
 
       if (method === "POST") {
         if (!ids.includes(id)) ids = [id, ...ids];
@@ -735,27 +743,33 @@ export default {
         return json({ ok: false, error: "متد مجاز نیست." }, 405);
       }
 
-      await writeState(env, "favorites", ids);
+      await writeState(env, "favorites:" + session.userKey, ids);
       return json({ ok: true, count: ids.length });
     }
 
     /* ---------------- مقایسه ---------------- */
 
     if (path === "/api/me/compare" && method === "GET") {
-      const ids = await readState(env, "compare", []);
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const ids = await readState(env, "compare:" + session.userKey, []);
       return json({ items: ids.map(byId).filter(Boolean), max: MAX_COMPARE });
     }
 
     if (path === "/api/me/compare" && method === "DELETE") {
-      await writeState(env, "compare", []);
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      await writeState(env, "compare:" + session.userKey, []);
       return json({ ok: true, items: [], count: 0 });
     }
 
     const cmpMatch = path.match(/^\/api\/me\/compare\/([^/]+)$/);
     if (cmpMatch) {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
       const id = decodeURIComponent(cmpMatch[1]);
       if (!byId(id)) return json({ ok: false, error: "محصول یافت نشد." }, 404);
-      let ids = await readState(env, "compare", []);
+      let ids = await readState(env, "compare:" + session.userKey, []);
 
       if (method === "POST") {
         if (!ids.includes(id)) {
@@ -770,14 +784,16 @@ export default {
         return json({ ok: false, error: "متد مجاز نیست." }, 405);
       }
 
-      await writeState(env, "compare", ids);
+      await writeState(env, "compare:" + session.userKey, ids);
       return json({ ok: true, items: ids, count: ids.length });
     }
 
     /* ---------------- سبد خرید ---------------- */
 
     if (path === "/api/me/cart" && method === "GET") {
-      const lines = await readState(env, "cart", []);
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      const lines = await readState(env, "cart:" + session.userKey, []);
       const items = lines
         .map((line) => {
           const product = byId(line.productId);
@@ -788,6 +804,8 @@ export default {
     }
 
     if (path === "/api/me/cart" && method === "PUT") {
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
       const body = await request.json().catch(() => ({}));
       const incoming = Array.isArray(body.items) ? body.items : [];
       const normalized = [];
@@ -808,12 +826,14 @@ export default {
         });
       }
 
-      await writeState(env, "cart", normalized);
+      await writeState(env, "cart:" + session.userKey, normalized);
       return json({ ok: true, count: normalized.length });
     }
 
     if (path === "/api/me/cart" && method === "DELETE") {
-      await writeState(env, "cart", []);
+      const session = await sessionOf(request, env);
+      if (!session) return json({ ok: false, error: "unauthorized" }, 401);
+      await writeState(env, "cart:" + session.userKey, []);
       return json({ ok: true, count: 0 });
     }
 
