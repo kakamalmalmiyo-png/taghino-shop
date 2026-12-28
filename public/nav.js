@@ -19,7 +19,19 @@
     ".tg-logout:hover .tg-arrow{animation:tgArrow .8s ease-in-out infinite}",
     "@keyframes tgArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(-3.5px)}}",
     "body.tg-exit{animation:tgExit .85s cubic-bezier(.55,0,.75,0) forwards;transform-origin:var(--tg-exit-x,50%) var(--tg-exit-y,50%);pointer-events:none;overflow:hidden}",
-    "@keyframes tgExit{0%{transform:scale(1);opacity:1;filter:blur(0)}55%{transform:scale(.6);opacity:.85;filter:blur(2px)}100%{transform:scale(.04);opacity:0;filter:blur(12px)}}"
+    "@keyframes tgExit{0%{transform:scale(1);opacity:1;filter:blur(0)}55%{transform:scale(.6);opacity:.85;filter:blur(2px)}100%{transform:scale(.04);opacity:0;filter:blur(12px)}}",
+    "body.tg-has-nav .pdp-buybar{bottom:90px}",
+    "body.tg-has-nav .pdp{padding-bottom:10px}",
+    ".gallery{display:flex !important;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px;scrollbar-width:thin}",
+    ".gallery::-webkit-scrollbar{height:4px}",
+    ".gallery::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:4px}",
+    ".gallery > *{flex:0 0 auto !important;width:82% !important;height:250px !important;grid-column:auto !important;scroll-snap-align:center;border-radius:14px;cursor:zoom-in}",
+    ".gallery > :first-child{width:100% !important;height:300px !important}",
+    ".tg-lightbox{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.94);animation:tgLbIn .2s ease both}",
+    "@keyframes tgLbIn{from{opacity:0}}",
+    ".tg-lightbox .tg-lb-view{width:min(92vw,900px);height:min(78vh,700px);border-radius:16px;background-size:cover;background-position:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}",
+    ".tg-lightbox img.tg-lb-view{object-fit:contain;background:#000}",
+    ".tg-lightbox .tg-lb-close{position:absolute;top:18px;inset-inline-end:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer}"
   ].join("\n");
 
   var style = document.createElement("style");
@@ -146,6 +158,55 @@
 
     actions.prepend(button);
   }
+
+  function openLightbox(node) {
+    var existing = document.querySelector(".tg-lightbox");
+    if (existing) existing.remove();
+
+    var box = document.createElement("div");
+    box.className = "tg-lightbox";
+
+    var view;
+    if (node.tagName === "IMG") {
+      view = document.createElement("img");
+      view.className = "tg-lb-view";
+      view.src = node.currentSrc || node.src;
+      view.alt = node.alt || "";
+    } else {
+      view = document.createElement("div");
+      view.className = "tg-lb-view";
+      view.style.backgroundImage = node.style.backgroundImage;
+    }
+
+    var close = document.createElement("button");
+    close.className = "tg-lb-close";
+    close.type = "button";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "بستن");
+
+    box.appendChild(view);
+    box.appendChild(close);
+    document.body.appendChild(box);
+
+    function shut() {
+      box.remove();
+    }
+
+    close.addEventListener("click", shut);
+    box.addEventListener("click", function (event) {
+      if (event.target === box) shut();
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var image = target.closest(".gallery-img");
+    if (image) {
+      event.preventDefault();
+      openLightbox(image);
+    }
+  });
 
   function boot() {
     buildNav();
